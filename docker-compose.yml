@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nutrition_assistant_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./nutrition_assistant.db
+      - USDA_API_KEY=DEMO_KEY
+      - OPENAI_API_KEY=
+      - OPENAI_BASE_URL=https://api.openai.com/v1
+      - AI_MODEL=gpt-4o-mini
+    volumes:
+      - ./backend/nutrition_assistant.db:/app/nutrition_assistant.db
+    restart: unless-stopped

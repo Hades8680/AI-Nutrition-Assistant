@@ -1,0 +1,788 @@
+[
+  {
+    "recipe_id": "rec_test_001",
+    "name": "Ức gà áp chảo sốt bơ tỏi",
+    "source_url": "https://example.com/recipes/recipe-001",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_002",
+    "name": "Salad cá hồi quả bơ",
+    "source_url": "https://example.com/recipes/recipe-002",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_003",
+    "name": "Bò xào bông cải xanh",
+    "source_url": "https://example.com/recipes/recipe-003",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_004",
+    "name": "Cơm gạo lứt thịt heo nướng",
+    "source_url": "https://example.com/recipes/recipe-004",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_005",
+    "name": "Tôm hấp sả rau củ",
+    "source_url": "https://example.com/recipes/recipe-005",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_006",
+    "name": "Đậu hũ sốt cà chua",
+    "source_url": "https://example.com/recipes/recipe-006",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_007",
+    "name": "Yến mạch sữa chua hạt chia",
+    "source_url": "https://example.com/recipes/recipe-007",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_008",
+    "name": "Mì Ý hải sản sốt cà chua",
+    "source_url": "https://example.com/recipes/recipe-008",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_009",
+    "name": "Canh rau chân vịt nấu thịt bằm",
+    "source_url": "https://example.com/recipes/recipe-009",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_010",
+    "name": "Trứng ốp la bánh mì nướng",
+    "source_url": "https://example.com/recipes/recipe-010",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_011",
+    "name": "Ức gà áp chảo sốt bơ tỏi Kiểu 11",
+    "source_url": "https://example.com/recipes/recipe-011",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_012",
+    "name": "Salad cá hồi quả bơ Kiểu 12",
+    "source_url": "https://example.com/recipes/recipe-012",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_013",
+    "name": "Bò xào bông cải xanh Kiểu 13",
+    "source_url": "https://example.com/recipes/recipe-013",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_014",
+    "name": "Cơm gạo lứt thịt heo nướng Kiểu 14",
+    "source_url": "https://example.com/recipes/recipe-014",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_015",
+    "name": "Tôm hấp sả rau củ Kiểu 15",
+    "source_url": "https://example.com/recipes/recipe-015",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_016",
+    "name": "Đậu hũ sốt cà chua Kiểu 16",
+    "source_url": "https://example.com/recipes/recipe-016",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_017",
+    "name": "Yến mạch sữa chua hạt chia Kiểu 17",
+    "source_url": "https://example.com/recipes/recipe-017",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_018",
+    "name": "Mì Ý hải sản sốt cà chua Kiểu 18",
+    "source_url": "https://example.com/recipes/recipe-018",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_019",
+    "name": "Canh rau chân vịt nấu thịt bằm Kiểu 19",
+    "source_url": "https://example.com/recipes/recipe-019",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_020",
+    "name": "Trứng ốp la bánh mì nướng Kiểu 20",
+    "source_url": "https://example.com/recipes/recipe-020",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_021",
+    "name": "Ức gà áp chảo sốt bơ tỏi Kiểu 21",
+    "source_url": "https://example.com/recipes/recipe-021",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_022",
+    "name": "Salad cá hồi quả bơ Kiểu 22",
+    "source_url": "https://example.com/recipes/recipe-022",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_023",
+    "name": "Bò xào bông cải xanh Kiểu 23",
+    "source_url": "https://example.com/recipes/recipe-023",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_024",
+    "name": "Cơm gạo lứt thịt heo nướng Kiểu 24",
+    "source_url": "https://example.com/recipes/recipe-024",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_025",
+    "name": "Tôm hấp sả rau củ Kiểu 25",
+    "source_url": "https://example.com/recipes/recipe-025",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_026",
+    "name": "Đậu hũ sốt cà chua Kiểu 26",
+    "source_url": "https://example.com/recipes/recipe-026",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_027",
+    "name": "Yến mạch sữa chua hạt chia Kiểu 27",
+    "source_url": "https://example.com/recipes/recipe-027",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_028",
+    "name": "Mì Ý hải sản sốt cà chua Kiểu 28",
+    "source_url": "https://example.com/recipes/recipe-028",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_029",
+    "name": "Canh rau chân vịt nấu thịt bằm Kiểu 29",
+    "source_url": "https://example.com/recipes/recipe-029",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_030",
+    "name": "Trứng ốp la bánh mì nướng Kiểu 30",
+    "source_url": "https://example.com/recipes/recipe-030",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_031",
+    "name": "Ức gà áp chảo sốt bơ tỏi Kiểu 31",
+    "source_url": "https://example.com/recipes/recipe-031",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_032",
+    "name": "Salad cá hồi quả bơ Kiểu 32",
+    "source_url": "https://example.com/recipes/recipe-032",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_033",
+    "name": "Bò xào bông cải xanh Kiểu 33",
+    "source_url": "https://example.com/recipes/recipe-033",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_034",
+    "name": "Cơm gạo lứt thịt heo nướng Kiểu 34",
+    "source_url": "https://example.com/recipes/recipe-034",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_035",
+    "name": "Tôm hấp sả rau củ Kiểu 35",
+    "source_url": "https://example.com/recipes/recipe-035",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_036",
+    "name": "Đậu hũ sốt cà chua Kiểu 36",
+    "source_url": "https://example.com/recipes/recipe-036",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_037",
+    "name": "Yến mạch sữa chua hạt chia Kiểu 37",
+    "source_url": "https://example.com/recipes/recipe-037",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_038",
+    "name": "Mì Ý hải sản sốt cà chua Kiểu 38",
+    "source_url": "https://example.com/recipes/recipe-038",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_039",
+    "name": "Canh rau chân vịt nấu thịt bằm Kiểu 39",
+    "source_url": "https://example.com/recipes/recipe-039",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_040",
+    "name": "Trứng ốp la bánh mì nướng Kiểu 40",
+    "source_url": "https://example.com/recipes/recipe-040",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_041",
+    "name": "Ức gà áp chảo sốt bơ tỏi Kiểu 41",
+    "source_url": "https://example.com/recipes/recipe-041",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_042",
+    "name": "Salad cá hồi quả bơ Kiểu 42",
+    "source_url": "https://example.com/recipes/recipe-042",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_043",
+    "name": "Bò xào bông cải xanh Kiểu 43",
+    "source_url": "https://example.com/recipes/recipe-043",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_044",
+    "name": "Cơm gạo lứt thịt heo nướng Kiểu 44",
+    "source_url": "https://example.com/recipes/recipe-044",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_045",
+    "name": "Tôm hấp sả rau củ Kiểu 45",
+    "source_url": "https://example.com/recipes/recipe-045",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_046",
+    "name": "Đậu hũ sốt cà chua Kiểu 46",
+    "source_url": "https://example.com/recipes/recipe-046",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_047",
+    "name": "Yến mạch sữa chua hạt chia Kiểu 47",
+    "source_url": "https://example.com/recipes/recipe-047",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_048",
+    "name": "Mì Ý hải sản sốt cà chua Kiểu 48",
+    "source_url": "https://example.com/recipes/recipe-048",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_049",
+    "name": "Canh rau chân vịt nấu thịt bằm Kiểu 49",
+    "source_url": "https://example.com/recipes/recipe-049",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_050",
+    "name": "Trứng ốp la bánh mì nướng Kiểu 50",
+    "source_url": "https://example.com/recipes/recipe-050",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_051",
+    "name": "Ức gà áp chảo sốt bơ tỏi Kiểu 51",
+    "source_url": "https://example.com/recipes/recipe-051",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g chicken breast",
+      "1 tbsp olive oil",
+      "2 cloves garlic",
+      "10g butter"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_052",
+    "name": "Salad cá hồi quả bơ Kiểu 52",
+    "source_url": "https://example.com/recipes/recipe-052",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "150g salmon",
+      "1/2 avocado",
+      "100g spinach",
+      "1 tbsp olive oil"
+    ],
+    "category": "High Protein"
+  },
+  {
+    "recipe_id": "rec_test_053",
+    "name": "Bò xào bông cải xanh Kiểu 53",
+    "source_url": "https://example.com/recipes/recipe-053",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "180g beef",
+      "150g broccoli",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_054",
+    "name": "Cơm gạo lứt thịt heo nướng Kiểu 54",
+    "source_url": "https://example.com/recipes/recipe-054",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "150g brown rice",
+      "150g pork",
+      "100g tomato",
+      "1 tbsp vegetable oil"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_055",
+    "name": "Tôm hấp sả rau củ Kiểu 55",
+    "source_url": "https://example.com/recipes/recipe-055",
+    "servings": 2,
+    "raw_ingredients_text": [
+      "200g shrimp",
+      "100g bell pepper",
+      "100g mushroom",
+      "1 tsp olive oil"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_056",
+    "name": "Đậu hũ sốt cà chua Kiểu 56",
+    "source_url": "https://example.com/recipes/recipe-056",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "200g tofu",
+      "150g tomato",
+      "1 tbsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_057",
+    "name": "Yến mạch sữa chua hạt chia Kiểu 57",
+    "source_url": "https://example.com/recipes/recipe-057",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "60g oats",
+      "150g yogurt",
+      "10g chia seeds",
+      "1 banana"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_058",
+    "name": "Mì Ý hải sản sốt cà chua Kiểu 58",
+    "source_url": "https://example.com/recipes/recipe-058",
+    "servings": 4,
+    "raw_ingredients_text": [
+      "100g pasta",
+      "100g shrimp",
+      "100g tomato",
+      "1 tbsp olive oil",
+      "2 cloves garlic"
+    ],
+    "category": "Standard"
+  },
+  {
+    "recipe_id": "rec_test_059",
+    "name": "Canh rau chân vịt nấu thịt bằm Kiểu 59",
+    "source_url": "https://example.com/recipes/recipe-059",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "100g pork",
+      "200g spinach",
+      "1 tsp vegetable oil",
+      "1 onion"
+    ],
+    "category": "Healthy"
+  },
+  {
+    "recipe_id": "rec_test_060",
+    "name": "Trứng ốp la bánh mì nướng Kiểu 60",
+    "source_url": "https://example.com/recipes/recipe-060",
+    "servings": 1,
+    "raw_ingredients_text": [
+      "2 eggs",
+      "2 slices bread",
+      "10g butter",
+      "1 tomato"
+    ],
+    "category": "Standard"
+  }
+]

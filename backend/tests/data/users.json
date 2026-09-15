@@ -1,0 +1,1104 @@
+[
+  {
+    "user_id": "usr_test_001",
+    "name": "Nguyen Van An #1",
+    "email": "user001@example.com",
+    "age": 22,
+    "sex": "male",
+    "height_cm": 172.0,
+    "weight_kg": 64.0,
+    "activity_level": "sedentary",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 59.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_002",
+    "name": "Tran Thi Bich #2",
+    "email": "user002@example.com",
+    "age": 28,
+    "sex": "female",
+    "height_cm": 156.0,
+    "weight_kg": 49.0,
+    "activity_level": "lightly_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 44.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_003",
+    "name": "Le Hoang Nam #3",
+    "email": "user003@example.com",
+    "age": 35,
+    "sex": "male",
+    "height_cm": 171.0,
+    "weight_kg": 80.0,
+    "activity_level": "moderately_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 75.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_004",
+    "name": "Pham Thu Ha #4",
+    "email": "user004@example.com",
+    "age": 24,
+    "sex": "female",
+    "height_cm": 165.0,
+    "weight_kg": 58.0,
+    "activity_level": "very_active",
+    "goal": "maintenance",
+    "target_weight": 58,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_005",
+    "name": "Hoang Minh Duc #5",
+    "email": "user005@example.com",
+    "age": 30,
+    "sex": "male",
+    "height_cm": 181.0,
+    "weight_kg": 88.0,
+    "activity_level": "extra_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 93.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_006",
+    "name": "Vu Thi Mai #6",
+    "email": "user006@example.com",
+    "age": 42,
+    "sex": "female",
+    "height_cm": 157.0,
+    "weight_kg": 64.0,
+    "activity_level": "sedentary",
+    "goal": "moderate_weight_gain",
+    "target_weight": 69.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_007",
+    "name": "Dang Quoc Bao #7",
+    "email": "user007@example.com",
+    "age": 19,
+    "sex": "male",
+    "height_cm": 171.0,
+    "weight_kg": 57.0,
+    "activity_level": "lightly_active",
+    "goal": "muscle_gain",
+    "target_weight": 62.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_008",
+    "name": "Bui Thi Lan #8",
+    "email": "user008@example.com",
+    "age": 31,
+    "sex": "female",
+    "height_cm": 159.0,
+    "weight_kg": 73.0,
+    "activity_level": "moderately_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 68.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_009",
+    "name": "Doan Thanh Tung #9",
+    "email": "user009@example.com",
+    "age": 27,
+    "sex": "male",
+    "height_cm": 180.0,
+    "weight_kg": 82.0,
+    "activity_level": "very_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 77.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_010",
+    "name": "Trinh Ngoc Anh #10",
+    "email": "user010@example.com",
+    "age": 26,
+    "sex": "female",
+    "height_cm": 166.0,
+    "weight_kg": 50.0,
+    "activity_level": "extra_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 45.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_011",
+    "name": "Nguyen Van An #11",
+    "email": "user011@example.com",
+    "age": 25,
+    "sex": "male",
+    "height_cm": 175.0,
+    "weight_kg": 65.0,
+    "activity_level": "sedentary",
+    "goal": "maintenance",
+    "target_weight": 65,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_012",
+    "name": "Tran Thi Bich #12",
+    "email": "user012@example.com",
+    "age": 31,
+    "sex": "female",
+    "height_cm": 159.0,
+    "weight_kg": 50.0,
+    "activity_level": "lightly_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 55.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_013",
+    "name": "Le Hoang Nam #13",
+    "email": "user013@example.com",
+    "age": 38,
+    "sex": "male",
+    "height_cm": 174.0,
+    "weight_kg": 81.0,
+    "activity_level": "moderately_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 86.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_014",
+    "name": "Pham Thu Ha #14",
+    "email": "user014@example.com",
+    "age": 27,
+    "sex": "female",
+    "height_cm": 168.0,
+    "weight_kg": 59.0,
+    "activity_level": "very_active",
+    "goal": "muscle_gain",
+    "target_weight": 64.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_015",
+    "name": "Hoang Minh Duc #15",
+    "email": "user015@example.com",
+    "age": 33,
+    "sex": "male",
+    "height_cm": 177.0,
+    "weight_kg": 89.0,
+    "activity_level": "extra_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 84.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_016",
+    "name": "Vu Thi Mai #16",
+    "email": "user016@example.com",
+    "age": 45,
+    "sex": "female",
+    "height_cm": 153.0,
+    "weight_kg": 65.0,
+    "activity_level": "sedentary",
+    "goal": "moderate_weight_loss",
+    "target_weight": 60.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_017",
+    "name": "Dang Quoc Bao #17",
+    "email": "user017@example.com",
+    "age": 22,
+    "sex": "male",
+    "height_cm": 167.0,
+    "weight_kg": 58.0,
+    "activity_level": "lightly_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 53.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_018",
+    "name": "Bui Thi Lan #18",
+    "email": "user018@example.com",
+    "age": 34,
+    "sex": "female",
+    "height_cm": 162.0,
+    "weight_kg": 74.0,
+    "activity_level": "moderately_active",
+    "goal": "maintenance",
+    "target_weight": 74,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_019",
+    "name": "Doan Thanh Tung #19",
+    "email": "user019@example.com",
+    "age": 30,
+    "sex": "male",
+    "height_cm": 183.0,
+    "weight_kg": 74.0,
+    "activity_level": "very_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 79.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_020",
+    "name": "Trinh Ngoc Anh #20",
+    "email": "user020@example.com",
+    "age": 29,
+    "sex": "female",
+    "height_cm": 169.0,
+    "weight_kg": 51.0,
+    "activity_level": "extra_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 56.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_021",
+    "name": "Nguyen Van An #21",
+    "email": "user021@example.com",
+    "age": 28,
+    "sex": "male",
+    "height_cm": 178.0,
+    "weight_kg": 66.0,
+    "activity_level": "sedentary",
+    "goal": "muscle_gain",
+    "target_weight": 71.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_022",
+    "name": "Tran Thi Bich #22",
+    "email": "user022@example.com",
+    "age": 34,
+    "sex": "female",
+    "height_cm": 155.0,
+    "weight_kg": 51.0,
+    "activity_level": "lightly_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 46.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_023",
+    "name": "Le Hoang Nam #23",
+    "email": "user023@example.com",
+    "age": 41,
+    "sex": "male",
+    "height_cm": 170.0,
+    "weight_kg": 82.0,
+    "activity_level": "moderately_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 77.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_024",
+    "name": "Pham Thu Ha #24",
+    "email": "user024@example.com",
+    "age": 30,
+    "sex": "female",
+    "height_cm": 164.0,
+    "weight_kg": 60.0,
+    "activity_level": "very_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 55.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_025",
+    "name": "Hoang Minh Duc #25",
+    "email": "user025@example.com",
+    "age": 36,
+    "sex": "male",
+    "height_cm": 180.0,
+    "weight_kg": 90.0,
+    "activity_level": "extra_active",
+    "goal": "maintenance",
+    "target_weight": 90,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_026",
+    "name": "Vu Thi Mai #26",
+    "email": "user026@example.com",
+    "age": 48,
+    "sex": "female",
+    "height_cm": 156.0,
+    "weight_kg": 66.0,
+    "activity_level": "sedentary",
+    "goal": "slow_weight_gain",
+    "target_weight": 71.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_027",
+    "name": "Dang Quoc Bao #27",
+    "email": "user027@example.com",
+    "age": 25,
+    "sex": "male",
+    "height_cm": 170.0,
+    "weight_kg": 59.0,
+    "activity_level": "lightly_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 64.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_028",
+    "name": "Bui Thi Lan #28",
+    "email": "user028@example.com",
+    "age": 37,
+    "sex": "female",
+    "height_cm": 165.0,
+    "weight_kg": 66.0,
+    "activity_level": "moderately_active",
+    "goal": "muscle_gain",
+    "target_weight": 71.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_029",
+    "name": "Doan Thanh Tung #29",
+    "email": "user029@example.com",
+    "age": 33,
+    "sex": "male",
+    "height_cm": 179.0,
+    "weight_kg": 75.0,
+    "activity_level": "very_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 70.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_030",
+    "name": "Trinh Ngoc Anh #30",
+    "email": "user030@example.com",
+    "age": 32,
+    "sex": "female",
+    "height_cm": 165.0,
+    "weight_kg": 52.0,
+    "activity_level": "extra_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 47.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_031",
+    "name": "Nguyen Van An #31",
+    "email": "user031@example.com",
+    "age": 31,
+    "sex": "female",
+    "height_cm": 174.0,
+    "weight_kg": 67.0,
+    "activity_level": "sedentary",
+    "goal": "slow_weight_loss",
+    "target_weight": 62.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_032",
+    "name": "Tran Thi Bich #32",
+    "email": "user032@example.com",
+    "age": 37,
+    "sex": "male",
+    "height_cm": 158.0,
+    "weight_kg": 52.0,
+    "activity_level": "lightly_active",
+    "goal": "maintenance",
+    "target_weight": 52,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_033",
+    "name": "Le Hoang Nam #33",
+    "email": "user033@example.com",
+    "age": 44,
+    "sex": "female",
+    "height_cm": 173.0,
+    "weight_kg": 83.0,
+    "activity_level": "moderately_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 88.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_034",
+    "name": "Pham Thu Ha #34",
+    "email": "user034@example.com",
+    "age": 33,
+    "sex": "male",
+    "height_cm": 167.0,
+    "weight_kg": 61.0,
+    "activity_level": "very_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 66.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_035",
+    "name": "Hoang Minh Duc #35",
+    "email": "user035@example.com",
+    "age": 39,
+    "sex": "female",
+    "height_cm": 183.0,
+    "weight_kg": 91.0,
+    "activity_level": "extra_active",
+    "goal": "muscle_gain",
+    "target_weight": 96.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_036",
+    "name": "Vu Thi Mai #36",
+    "email": "user036@example.com",
+    "age": 51,
+    "sex": "male",
+    "height_cm": 152.0,
+    "weight_kg": 67.0,
+    "activity_level": "sedentary",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 62.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_037",
+    "name": "Dang Quoc Bao #37",
+    "email": "user037@example.com",
+    "age": 28,
+    "sex": "female",
+    "height_cm": 166.0,
+    "weight_kg": 51.0,
+    "activity_level": "lightly_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 46.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_038",
+    "name": "Bui Thi Lan #38",
+    "email": "user038@example.com",
+    "age": 40,
+    "sex": "male",
+    "height_cm": 161.0,
+    "weight_kg": 67.0,
+    "activity_level": "moderately_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 62.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_039",
+    "name": "Doan Thanh Tung #39",
+    "email": "user039@example.com",
+    "age": 36,
+    "sex": "female",
+    "height_cm": 182.0,
+    "weight_kg": 76.0,
+    "activity_level": "very_active",
+    "goal": "maintenance",
+    "target_weight": 76,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_040",
+    "name": "Trinh Ngoc Anh #40",
+    "email": "user040@example.com",
+    "age": 35,
+    "sex": "male",
+    "height_cm": 168.0,
+    "weight_kg": 53.0,
+    "activity_level": "extra_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 58.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_041",
+    "name": "Nguyen Van An #41",
+    "email": "user041@example.com",
+    "age": 34,
+    "sex": "female",
+    "height_cm": 177.0,
+    "weight_kg": 68.0,
+    "activity_level": "sedentary",
+    "goal": "moderate_weight_gain",
+    "target_weight": 73.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_042",
+    "name": "Tran Thi Bich #42",
+    "email": "user042@example.com",
+    "age": 40,
+    "sex": "male",
+    "height_cm": 161.0,
+    "weight_kg": 53.0,
+    "activity_level": "lightly_active",
+    "goal": "muscle_gain",
+    "target_weight": 58.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_043",
+    "name": "Le Hoang Nam #43",
+    "email": "user043@example.com",
+    "age": 47,
+    "sex": "female",
+    "height_cm": 169.0,
+    "weight_kg": 84.0,
+    "activity_level": "moderately_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 79.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_044",
+    "name": "Pham Thu Ha #44",
+    "email": "user044@example.com",
+    "age": 36,
+    "sex": "male",
+    "height_cm": 163.0,
+    "weight_kg": 62.0,
+    "activity_level": "very_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 57.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_045",
+    "name": "Hoang Minh Duc #45",
+    "email": "user045@example.com",
+    "age": 42,
+    "sex": "female",
+    "height_cm": 179.0,
+    "weight_kg": 92.0,
+    "activity_level": "extra_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 87.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_046",
+    "name": "Vu Thi Mai #46",
+    "email": "user046@example.com",
+    "age": 54,
+    "sex": "male",
+    "height_cm": 155.0,
+    "weight_kg": 59.0,
+    "activity_level": "sedentary",
+    "goal": "maintenance",
+    "target_weight": 59,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_047",
+    "name": "Dang Quoc Bao #47",
+    "email": "user047@example.com",
+    "age": 31,
+    "sex": "female",
+    "height_cm": 169.0,
+    "weight_kg": 52.0,
+    "activity_level": "lightly_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 57.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_048",
+    "name": "Bui Thi Lan #48",
+    "email": "user048@example.com",
+    "age": 43,
+    "sex": "male",
+    "height_cm": 164.0,
+    "weight_kg": 68.0,
+    "activity_level": "moderately_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 73.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_049",
+    "name": "Doan Thanh Tung #49",
+    "email": "user049@example.com",
+    "age": 39,
+    "sex": "female",
+    "height_cm": 185.0,
+    "weight_kg": 77.0,
+    "activity_level": "very_active",
+    "goal": "muscle_gain",
+    "target_weight": 82.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_050",
+    "name": "Trinh Ngoc Anh #50",
+    "email": "user050@example.com",
+    "age": 38,
+    "sex": "male",
+    "height_cm": 164.0,
+    "weight_kg": 54.0,
+    "activity_level": "extra_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 49.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_051",
+    "name": "Nguyen Van An #51",
+    "email": "user051@example.com",
+    "age": 37,
+    "sex": "female",
+    "height_cm": 173.0,
+    "weight_kg": 69.0,
+    "activity_level": "sedentary",
+    "goal": "moderate_weight_loss",
+    "target_weight": 64.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_052",
+    "name": "Tran Thi Bich #52",
+    "email": "user052@example.com",
+    "age": 43,
+    "sex": "male",
+    "height_cm": 157.0,
+    "weight_kg": 54.0,
+    "activity_level": "lightly_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 49.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_053",
+    "name": "Le Hoang Nam #53",
+    "email": "user053@example.com",
+    "age": 50,
+    "sex": "female",
+    "height_cm": 172.0,
+    "weight_kg": 85.0,
+    "activity_level": "moderately_active",
+    "goal": "maintenance",
+    "target_weight": 85,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_054",
+    "name": "Pham Thu Ha #54",
+    "email": "user054@example.com",
+    "age": 39,
+    "sex": "male",
+    "height_cm": 166.0,
+    "weight_kg": 63.0,
+    "activity_level": "very_active",
+    "goal": "slow_weight_gain",
+    "target_weight": 68.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "high_protein"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  },
+  {
+    "user_id": "usr_test_055",
+    "name": "Hoang Minh Duc #55",
+    "email": "user055@example.com",
+    "age": 45,
+    "sex": "female",
+    "height_cm": 182.0,
+    "weight_kg": 84.0,
+    "activity_level": "extra_active",
+    "goal": "moderate_weight_gain",
+    "target_weight": 89.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "pescatarian"
+    ],
+    "allergies": []
+  },
+  {
+    "user_id": "usr_test_056",
+    "name": "Vu Thi Mai #56",
+    "email": "user056@example.com",
+    "age": 57,
+    "sex": "male",
+    "height_cm": 158.0,
+    "weight_kg": 60.0,
+    "activity_level": "sedentary",
+    "goal": "muscle_gain",
+    "target_weight": 65.0,
+    "weekly_weight_change_goal": 0.4,
+    "dietary_preferences": [
+      "vegan"
+    ],
+    "allergies": [
+      "peanut"
+    ]
+  },
+  {
+    "user_id": "usr_test_057",
+    "name": "Dang Quoc Bao #57",
+    "email": "user057@example.com",
+    "age": 34,
+    "sex": "female",
+    "height_cm": 165.0,
+    "weight_kg": 53.0,
+    "activity_level": "lightly_active",
+    "goal": "aggressive_weight_loss",
+    "target_weight": 48.0,
+    "weekly_weight_change_goal": -1.0,
+    "dietary_preferences": [],
+    "allergies": [
+      "shellfish"
+    ]
+  },
+  {
+    "user_id": "usr_test_058",
+    "name": "Bui Thi Lan #58",
+    "email": "user058@example.com",
+    "age": 46,
+    "sex": "male",
+    "height_cm": 160.0,
+    "weight_kg": 69.0,
+    "activity_level": "moderately_active",
+    "goal": "moderate_weight_loss",
+    "target_weight": 64.0,
+    "weekly_weight_change_goal": -0.5,
+    "dietary_preferences": [
+      "vegetarian"
+    ],
+    "allergies": [
+      "dairy"
+    ]
+  },
+  {
+    "user_id": "usr_test_059",
+    "name": "Doan Thanh Tung #59",
+    "email": "user059@example.com",
+    "age": 42,
+    "sex": "female",
+    "height_cm": 181.0,
+    "weight_kg": 78.0,
+    "activity_level": "very_active",
+    "goal": "slow_weight_loss",
+    "target_weight": 73.0,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "keto"
+    ],
+    "allergies": [
+      "gluten"
+    ]
+  },
+  {
+    "user_id": "usr_test_060",
+    "name": "Trinh Ngoc Anh #60",
+    "email": "user060@example.com",
+    "age": 41,
+    "sex": "male",
+    "height_cm": 167.0,
+    "weight_kg": 55.0,
+    "activity_level": "extra_active",
+    "goal": "maintenance",
+    "target_weight": 55,
+    "weekly_weight_change_goal": 0.0,
+    "dietary_preferences": [
+      "low_carb"
+    ],
+    "allergies": [
+      "egg"
+    ]
+  }
+]

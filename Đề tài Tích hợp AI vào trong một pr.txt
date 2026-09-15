@@ -1,0 +1,15 @@
+Đề tài: Tích hợp AI vào trong một project open source
+- lên ý tưởng tầm 3 trang về bài toán cần giải quyết, muốn tích hợp trên nền tảng nào, ý nghĩa của bài toán đấy
+- Cố gắng xác định phạm vi đề tài
+- Nên xuất công thức, các giá trị dinh dưỡng cho từng u ser 
+- Nó có phù hợp với người dùng không, và phải có dữ liệu thông tin sức khỏe người dùng 
+- Nên đứng ở giữa để tạo phát giữa app thông tin người dùng và extension
+- có thể tự tìm api để lấy dữ liệu thông tin giá trị dinh dưỡng cá nhân, hoặc tự cào dữ liệu u ser
+
+
+- 5/8 ĐẨY DATA LÊN, đặc tả
+
+
+- Problem:2 cái e xport đang không dùng được 
+- Mục u ser profile đang còn hơi thiếu sót và các mức độ, mục tiêu đang còn đơn giản khuyến nghị nên tích hợp api chatgpt
+- phần personal compatibility nên viêt hóa

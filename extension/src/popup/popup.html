@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Dinh Dưỡng Cá Nhân Hóa</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-group">
+        <div class="logo-icon">🥗</div>
+        <div>
+          <h1 class="logo-title">AI DINH DƯỠNG</h1>
+          <span class="logo-subtitle">Trợ lý thực đơn cá nhân hóa</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-history" class="icon-btn" title="Lịch sử phân tích món ăn">📜 Lịch sử</button>
+        <button id="btn-settings" class="icon-btn" title="Hồ sơ & Cài đặt">⚙️ Hồ sơ</button>
+      </div>
+
+    </header>
+
+    <!-- User & Integration Bridge Indicator Bar -->
+    <div class="bridge-status-card">
+      <div class="bridge-user-row">
+        <span class="bridge-title">👤 TÀI KHOẢN HIỆN TẠI:</span>
+        <span id="current-user-email" class="active-user-badge">demouser@example.com</span>
+      </div>
+      <div class="bridge-divider"></div>
+      <div class="bridge-row">
+        <div class="bridge-col">
+          <span class="bridge-title">🎯 NỀN TẢNG SỨC KHỎE</span>
+          <div class="bridge-val">
+            <span class="status-indicator-dot"></span>
+            <span id="bridge-source-text">Macros Calculator Platform</span>
+          </div>
+        </div>
+
+        <div class="bridge-col text-right">
+          <span class="bridge-title">🌐 TRANG CÔNG THỨC</span>
+          <div class="bridge-val">
+            <span id="bridge-web-text" class="web-badge">Bách Hóa Xanh / Web</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Auth View (Hiển thị nếu chưa đăng nhập) -->
+
+    <div id="auth-section" class="card auth-card hidden">
+      <h2 class="section-title">Đăng Nhập Tài Khoản</h2>
+      <p class="section-desc">Kết nối với hồ sơ dinh dưỡng cá nhân của bạn</p>
+      
+      <!-- Quick Accounts Selection -->
+      <div id="saved-accounts-section" class="saved-accounts-group">
+        <div class="saved-accounts-header">
+          <label class="small-label">Tài khoản đã lưu:</label>
+          <button type="button" id="btn-clear-accounts" class="text-btn-xs" title="Xóa toàn bộ tài khoản đã lưu">Xóa danh sách</button>
+        </div>
+        <div id="saved-accounts-chips" class="account-chips-container"></div>
+      </div>
+
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="login-email" list="saved-emails-list" value="demouser@example.com" placeholder="email@example.com" autocomplete="on">
+        <datalist id="saved-emails-list"></datalist>
+      </div>
+
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <div class="password-wrapper">
+          <input type="password" id="login-password" value="secretpassword123" placeholder="Nhập mật khẩu...">
+          <button type="button" id="btn-toggle-password" class="btn-toggle-pwd" title="Bấm để Hiện / Ẩn mật khẩu">👁️</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-login" class="btn btn-primary">Đăng Nhập</button>
+        <button id="btn-register" class="btn btn-secondary">Đăng Ký</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </div>
+
+    <!-- Not a Recipe / Non-Culinary Warning View -->
+    <div id="not-recipe-section" class="card not-recipe-card hidden">
+      <div class="not-recipe-icon">🔍🍽️</div>
+      <h3 class="not-recipe-title">Không Phát Hiện Công Thức Nấu Ăn</h3>
+      <p class="not-recipe-desc">
+        Trang web này không chứa danh sách nguyên liệu hoặc không phải là bài viết hướng dẫn nấu ăn, nên hệ thống không thể đánh giá độ phù hợp dinh dưỡng.
+      </p>
+      <div class="not-recipe-tips">
+        <span class="tips-title">💡 Gợi ý trải nghiệm tốt nhất trên các trang:</span>
+        <ul class="tips-list">
+          <li>Bách Hóa XANH <i>(bachhoaxanh.com/kinh-nghiem-hay)</i></li>
+          <li>Cookpad <i>(cookpad.com)</i></li>
+          <li>Hướng Nghiệp Á Âu <i>(huongnghiepaau.com)</i></li>
+          <li>Bếp Gia Đình, Eva Ẩm Thực, Allrecipes...</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button id="btn-load-demo" class="btn btn-outline" title="Xem thử phân tích trên công thức mẫu">🧪 Xem Món Mẫu (Demo)</button>
+        <button id="btn-rescan-page" class="btn btn-primary" title="Quét lại trang hiện tại">🔄 Thử Quét Lại</button>
+      </div>
+    </div>
+
+    <!-- Main Nutrition Assistant View -->
+    <main id="main-section" class="main-content">
+
+      
+      <!-- Recipe Title & Serving Adjuster -->
+      <section class="card recipe-card">
+        <div class="recipe-meta">
+          <span class="badge badge-detected">Món ăn phát hiện</span>
+          <h2 id="recipe-name" class="recipe-title">Đang quét trang công thức...</h2>
+        </div>
+
+        <div class="serving-control-row">
+          <span class="serving-label">Khẩu phần phân tích:</span>
+          <div class="serving-stepper">
+            <button id="btn-dec-serving" class="stepper-btn" title="Giảm khẩu phần">−</button>
+            <span id="serving-value" class="stepper-val">1</span>
+            <button id="btn-inc-serving" class="stepper-btn" title="Tăng khẩu phần">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nutrition Breakdown (4 Macro Cards) -->
+      <section class="nutrition-grid">
+        <div class="macro-card macro-cal">
+          <span class="macro-label">Năng lượng</span>
+          <div class="macro-val-group">
+            <span id="val-calories" class="macro-num">--</span>
+            <span class="macro-unit">kcal</span>
+          </div>
+          <span id="pct-calories" class="macro-pct">--% ngày</span>
+        </div>
+
+        <div class="macro-card macro-prot">
+          <span class="macro-label">Protein</span>
+          <div class="macro-val-group">
+            <span id="val-protein" class="macro-num">--</span>
+            <span class="macro-unit">g</span>
+          </div>
+          <span id="pct-protein" class="macro-pct">--% ngày</span>
+        </div>
+
+        <div class="macro-card macro-carb">
+          <span class="macro-label">Carbohydrate</span>
+          <div class="macro-val-group">
+            <span id="val-carbs" class="macro-num">--</span>
+            <span class="macro-unit">g</span>
+          </div>
+          <span id="pct-carbs" class="macro-pct">--% ngày</span>
+        </div>
+
+        <div class="macro-card macro-fat">
+          <span class="macro-label">Chất béo</span>
+          <div class="macro-val-group">
+            <span id="val-fat" class="macro-num">--</span>
+            <span class="macro-unit">g</span>
+          </div>
+          <span id="pct-fat" class="macro-pct">--% ngày</span>
+        </div>
+      </section>
+
+      <!-- User Daily Target Reference -->
+      <section class="card target-summary-card">
+        <div class="target-header">
+          <span class="target-title">HỒ SƠ CỦA BẠN (<span id="user-goal-label">Giảm cân</span>)</span>
+          <span id="user-calorie-budget" class="target-badge">2300 kcal / 160g Prot</span>
+        </div>
+        <div class="progress-bar-container">
+          <div id="calorie-progress" class="progress-bar" style="width: 24%;"></div>
+        </div>
+      </section>
+
+      <!-- Personalized Compatibility Score -->
+      <section class="card score-card">
+        <div class="score-header">
+          <div class="score-badge-circle" id="score-circle">
+            <span id="score-number" class="score-number">84</span>
+            <span class="score-total">/100</span>
+          </div>
+          <div class="score-details">
+            <span class="score-caption">MỨC ĐỘ PHÙ HỢP VỚI BẠN</span>
+            <h3 id="score-tier" class="score-tier">PHÙ HỢP</h3>
+            <p id="score-subtext" class="score-subtext">Lượng calo tối ưu cho một bữa ăn</p>
+          </div>
+        </div>
+
+        <!-- AI Explanation & Recommendation -->
+        <div class="ai-box">
+          <div class="ai-header">
+            <span class="ai-icon">✨</span>
+            <span class="ai-title">AI NHẬN XÉT & GỢI Ý</span>
+          </div>
+          <p id="ai-explanation" class="ai-text">
+            Đang phân tích độ tương thích dựa trên hồ sơ mục tiêu của bạn...
+          </p>
+          <div id="ai-recommendations-list" class="ai-recs"></div>
+        </div>
+      </section>
+
+      <!-- Export & Action Controls -->
+      <section class="export-toolbar">
+        <button id="btn-export-json" class="btn btn-outline" title="Xuất dữ liệu định dạng JSON">
+          <span>📥</span> Xuất JSON
+        </button>
+        <button id="btn-export-csv" class="btn btn-outline" title="Xuất dữ liệu định dạng CSV">
+          <span>📊</span> Xuất CSV
+        </button>
+        <button id="btn-refresh" class="btn btn-primary" title="Quét lại trang hiện tại">
+          <span>🔄</span> Quét lại
+        </button>
+      </section>
+
+      <footer class="footer">
+        <span>* Tính toán dựa trên hồ sơ cá nhân và thuật toán định lượng. Không thay thế tư vấn y khoa chuyên sâu.</span>
+      </footer>
+    </main>
+
+    <!-- Profile Drawer / Modal -->
+    <div id="profile-drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <h3>Hồ Sơ Dinh Dưỡng Cá Nhân</h3>
+        <button id="btn-close-drawer" class="icon-btn">✕</button>
+      </div>
+      <div class="drawer-content">
+        <!-- Account Info Card in Drawer -->
+        <div class="drawer-account-box">
+          <span class="drawer-acc-title">👤 TÀI KHOẢN ĐANG ĐĂNG NHẬP:</span>
+          <div class="drawer-acc-val">
+            <span class="status-indicator-dot"></span>
+            <strong id="drawer-user-email">demouser@example.com</strong>
+          </div>
+        </div>
+
+        <div class="input-row">
+
+          <div class="input-group">
+            <label>Tuổi</label>
+            <input type="number" id="prof-age" value="22" min="10" max="120">
+          </div>
+          <div class="input-group">
+            <label>Giới tính</label>
+            <select id="prof-sex">
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label>Chiều cao (cm)</label>
+            <input type="number" id="prof-height" value="175" min="50" max="250">
+          </div>
+          <div class="input-group">
+            <label>Cân nặng (kg)</label>
+            <input type="number" id="prof-weight" value="74" min="20" max="300">
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label>Cân nặng mục tiêu (kg - tùy chọn)</label>
+            <input type="number" id="prof-target-weight" placeholder="VD: 70" min="20" max="300">
+          </div>
+          <div class="input-group">
+            <label>Tốc độ đổi cân/tuần (kg/tuần)</label>
+            <input type="number" id="prof-weekly-rate" step="0.1" placeholder="VD: -0.5">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Mức độ vận động</label>
+          <select id="prof-activity">
+            <option value="sedentary">Ít vận động (Hệ số: 1.2 — Ít hoặc không tập luyện)</option>
+            <option value="lightly_active">Vận động nhẹ (Hệ số: 1.375 — 1–3 ngày/tuần)</option>
+            <option value="moderately_active">Vận động vừa (Hệ số: 1.55 — 3–5 ngày/tuần)</option>
+            <option value="very_active" selected>Vận động nhiều (Hệ số: 1.725 — 6–7 ngày/tuần)</option>
+            <option value="extra_active">Vận động rất nhiều (Hệ số: 1.9 — 2 lần/ngày, thể lực nặng)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Mục tiêu dinh dưỡng</label>
+          <select id="prof-goal">
+            <option value="slow_weight_loss">Giảm cân chậm (Giảm từ từ, giữ cơ bắp)</option>
+            <option value="moderate_weight_loss" selected>Giảm cân vừa (-500 kcal/ngày, an toàn)</option>
+            <option value="aggressive_weight_loss">Giảm cân nhanh (-750 kcal/ngày)</option>
+            <option value="maintenance">Duy trì cân nặng (Cân bằng năng lượng)</option>
+            <option value="slow_weight_gain">Tăng cân chậm (Hạn chế tích mỡ)</option>
+            <option value="moderate_weight_gain">Tăng cân vừa (+500 kcal/ngày)</option>
+            <option value="muscle_gain">Tăng cơ bắp (+300 kcal, Protein cao)</option>
+          </select>
+        </div>
+
+        <div class="sync-macros-box">
+          <button id="btn-sync-macros" class="btn btn-secondary btn-full" title="Đồng bộ chỉ số thể trạng và mục tiêu từ Macros Calculator API">
+            🔄 Đồng bộ từ Macros-Calculator
+          </button>
+          <span id="sync-status" class="sync-msg"></span>
+        </div>
+
+
+        <div class="btn-row">
+          <button id="btn-save-profile" class="btn btn-primary">Lưu Hồ Sơ</button>
+          <button id="btn-logout" class="btn btn-danger">Đăng Xuất</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- History Drawer -->
+    <div id="history-drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <h3>Lịch Sử Sử Dụng</h3>
+          <span id="history-user-email" class="history-subtitle">demouser@example.com</span>
+        </div>
+        <div class="drawer-header-actions">
+          <button id="btn-clear-history" class="text-btn-xs text-danger" title="Xóa toàn bộ lịch sử phân tích món ăn">🗑️ Xóa hết</button>
+          <button id="btn-close-history-drawer" class="icon-btn">✕</button>
+        </div>
+      </div>
+      <div class="drawer-content">
+        <div id="history-list-container" class="history-list-box">
+          <div class="history-loading">⏳ Đang tải lịch sử...</div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
+

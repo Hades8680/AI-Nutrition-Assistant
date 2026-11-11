@@ -1,0 +1,30 @@
+﻿id,lang,url,status,latency_s,ai_used,name,servings,ingredients_found,ingredients_expected,ingredients_recognised,extract_ok,kcal_per_serving,ref_kcal,ref_servings,kcal_error_pct
+bbc-01,en,https://www.bbcgoodfood.com/recipes/easy-pancakes,200,0.738,False,Easy pancakes,12,6,6,6,True,5.0,61.0,12.0,91.8
+bbc-02,en,https://www.bbcgoodfood.com/recipes/bean-halloumi-stew,200,0.586,False,Bean & halloumi stew,2,11,11,11,True,55.0,468.0,2.0,88.2
+bbc-03,en,https://www.bbcgoodfood.com/recipes/chicken-leek-brown-rice-stir-fry,200,0.551,False,"Chicken, leek & brown rice stir-fry",4,9,9,9,True,22.5,398.0,4.0,94.3
+bbc-04,en,https://www.bbcgoodfood.com/recipes/chicken-pasta-bake,200,13.271,True,Chicken pasta bake,6,12,12,12,True,618.6,575.0,6.0,7.6
+bbc-05,en,https://www.bbcgoodfood.com/recipes/cowboy-pie,200,0.57,False,Cowboy pie,6,12,12,12,True,20.0,563.0,6.0,96.4
+bbc-06,en,https://www.bbcgoodfood.com/recipes/creamy-chicken-stew,200,0.581,False,Creamy chicken stew,4,10,10,10,True,25.0,400.0,4.0,93.8
+bbc-07,en,https://www.bbcgoodfood.com/recipes/creamy-garlic-pasta,200,0.565,False,Creamy garlic pasta,4,8,8,8,True,20.0,699.0,4.0,97.1
+bbc-08,en,https://www.bbcgoodfood.com/recipes/butter-bean-curry,200,0.561,False,Butter bean curry,2,18,18,18,True,90.0,511.0,2.0,82.4
+bbc-09,en,https://www.bbcgoodfood.com/recipes/chicken-chorizo-jambalaya,200,0.5,False,Chicken & chorizo jambalaya,4,10,10,10,True,25.0,445.0,4.0,94.4
+bbc-10,en,https://www.bbcgoodfood.com/recipes/chicken-jalfrezi,200,0.568,False,Chicken jalfrezi,4,18,18,18,True,45.0,284.0,4.0,84.2
+bbc-11,en,https://www.bbcgoodfood.com/recipes/chicken-korma,200,0.602,False,Chicken korma,4,11,11,11,True,27.5,376.0,4.0,92.7
+bbc-12,en,https://www.bbcgoodfood.com/recipes/chinese-chicken-curry,200,0.578,False,Chinese chicken curry,4,13,13,13,True,32.5,264.0,4.0,87.7
+bbc-13,en,https://www.bbcgoodfood.com/recipes/curried-cod,200,0.695,False,Curried cod,4,10,10,10,True,25.0,296.0,4.0,91.6
+bbc-14,en,https://www.bbcgoodfood.com/recipes/easy-risotto-bacon-peas,200,0.611,False,Easy risotto with bacon & peas,4,8,8,8,True,20.0,485.0,4.0,95.9
+bbc-15,en,https://www.bbcgoodfood.com/recipes/butternut-squash-casserole,200,0.553,False,Butternut squash casserole,4,14,14,14,True,35.0,313.0,4.0,88.8
+bbc-16,en,https://www.bbcgoodfood.com/recipes/easy-vegetable-lasagne,200,0.561,False,Vegetarian lasagne,10,17,17,17,True,17.0,462.0,10.0,96.3
+toh-01,en,https://www.tasteofhome.com/recipes/favorite-chicken-potpie/,200,0.565,False,Chicken Potpie,2,14,14,14,True,70.0,475.0,2.0,85.3
+toh-02,en,https://www.tasteofhome.com/recipes/flavorful-chicken-fajitas/,200,0.537,False,Chicken Fajitas,6,16,16,16,True,26.7,369.0,6.0,92.8
+toh-03,en,https://www.tasteofhome.com/recipes/apple-pie/,200,0.591,False,Apple Pie,8,12,12,12,True,15.0,467.0,8.0,96.8
+sr-01,en,https://www.simplyrecipes.com/recipes/banana_bread/,200,0.547,False,Banana Bread,10,8,8,8,True,8.0,220.0,10.0,96.4
+ll-01,en,https://www.loveandlemons.com/hummus-recipe/,200,0.748,False,BEST Hummus,8,9,9,9,True,11.2,,8.0,
+ll-02,en,https://www.loveandlemons.com/artichoke-pasta-recipe/,200,0.652,False,Artichoke Pasta,3,11,11,11,True,36.7,,3.0,
+ll-03,en,https://www.loveandlemons.com/apple-muffins-recipe/,200,0.684,False,Apple Muffins,12,19,19,19,True,15.8,,12.0,
+cp-01,vi,https://cookpad.com/vn/cong-thuc/16997791,200,0.598,False,Thịt kho trứng miền quê,1,4,4,4,True,1800.5,,1.0,
+cp-02,vi,https://cookpad.com/vn/cong-thuc/17086394,200,0.556,False,Cá bông lau kho thịt,2,4,4,4,True,221.7,,2.0,
+cp-03,vi,https://cookpad.com/vn/cong-thuc/24637599,200,0.591,False,Thịt Ba Rọi Kho Củ Cải Khô,4,10,10,10,True,161.3,,4.0,
+cp-04,vi,https://cookpad.com/vn/cong-thuc/24798454,200,0.583,False,Thịt Heo Rừng Kho Trứng,1,9,9,9,True,445.9,,,
+cp-05,vi,https://cookpad.com/vn/cong-thuc/25199709,200,0.614,False,Thịt Kho Tàu (Thịt Kho Hột Vịt) Miền Nam,10,10,10,10,True,231.9,,10.0,
+dmx-01,vi,https://www.dienmayxanh.com/vao-bep/cach-nau-pho-bo-ha-noi-01185,200,0.623,False,"2 cách làm sa tế ớt thơm ngon, để được lâu, an toàn tại nhà cực đơn giản",4,20,20,20,True,158.8,,4.0,

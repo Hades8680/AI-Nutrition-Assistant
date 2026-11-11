@@ -1,0 +1,30 @@
+﻿id,lang,url,load_ok,http_status,load_s,scan_s,widget_injected,extension_detected,recipes_on_page,name,name_ok,servings_ext,ref_servings,servings_ok,ingredients_ext,ingredients_expected,extract_ok,extract_source,analyze_s,analyze_status,ingredients_recognised,ingredients_found,kcal_per_serving,ref_kcal,kcal_error_pct
+bbc-01,en,https://www.bbcgoodfood.com/recipes/easy-pancakes,True,200,0.78,0.01,True,True,1,Easy pancakes,True,12,12.0,True,6,6,True,json-ld,0.075,200,6,6,58.5,61.0,4.1
+bbc-02,en,https://www.bbcgoodfood.com/recipes/bean-halloumi-stew,True,200,0.39,0.005,True,True,1,Bean & halloumi stew,True,2,2.0,True,11,11,True,json-ld,0.028,200,11,11,722.2,468.0,54.3
+bbc-03,en,https://www.bbcgoodfood.com/recipes/chicken-leek-brown-rice-stir-fry,True,200,0.43,0.005,True,True,1,"Chicken, leek & brown rice stir-fry",True,4,4.0,True,9,9,True,json-ld,0.063,200,9,9,455.5,398.0,14.4
+bbc-04,en,https://www.bbcgoodfood.com/recipes/chicken-pasta-bake,True,200,0.56,0.004,True,True,1,Chicken pasta bake,True,6,6.0,True,12,12,True,json-ld,0.024,200,12,12,631.1,575.0,9.8
+bbc-05,en,https://www.bbcgoodfood.com/recipes/cowboy-pie,True,200,0.3,0.012,True,True,1,Cowboy pie,True,6,6.0,True,12,12,True,json-ld,0.019,200,11,12,636.0,563.0,13.0
+bbc-06,en,https://www.bbcgoodfood.com/recipes/creamy-chicken-stew,True,200,0.54,0.005,True,True,1,Creamy chicken stew,True,4,4.0,True,10,10,True,json-ld,0.017,200,10,10,707.4,400.0,76.8
+bbc-07,en,https://www.bbcgoodfood.com/recipes/creamy-garlic-pasta,True,200,0.49,0.004,True,True,1,Creamy garlic pasta,True,4,4.0,True,8,8,True,json-ld,0.015,200,8,8,664.7,699.0,4.9
+bbc-08,en,https://www.bbcgoodfood.com/recipes/butter-bean-curry,True,200,0.32,0.009,True,True,1,Butter bean curry,True,2,2.0,True,18,18,True,json-ld,0.018,200,18,18,907.8,511.0,77.7
+bbc-09,en,https://www.bbcgoodfood.com/recipes/chicken-chorizo-jambalaya,True,200,0.42,0.004,True,True,1,Chicken & chorizo jambalaya,True,4,4.0,True,10,10,True,json-ld,0.016,200,10,10,541.9,445.0,21.8
+bbc-10,en,https://www.bbcgoodfood.com/recipes/chicken-jalfrezi,True,200,0.48,0.004,True,True,1,Chicken jalfrezi,True,4,4.0,True,18,18,True,json-ld,0.017,200,18,18,309.9,284.0,9.1
+bbc-11,en,https://www.bbcgoodfood.com/recipes/chicken-korma,True,200,0.34,0.007,True,True,1,Chicken korma,True,4,4.0,True,11,11,True,json-ld,0.018,200,11,11,410.0,376.0,9.0
+bbc-12,en,https://www.bbcgoodfood.com/recipes/chinese-chicken-curry,True,200,0.34,0.006,True,True,1,Chinese chicken curry,True,4,4.0,True,13,13,True,json-ld,0.016,200,13,13,390.8,264.0,48.0
+bbc-13,en,https://www.bbcgoodfood.com/recipes/curried-cod,True,200,0.32,0.005,True,True,1,Curried cod,True,4,4.0,True,10,10,True,json-ld,0.017,200,10,10,316.8,296.0,7.0
+bbc-14,en,https://www.bbcgoodfood.com/recipes/easy-risotto-bacon-peas,True,200,0.48,0.008,True,True,1,Easy risotto with bacon & peas,True,4,4.0,True,8,8,True,json-ld,0.016,200,8,8,603.1,485.0,24.4
+bbc-15,en,https://www.bbcgoodfood.com/recipes/butternut-squash-casserole,True,200,1.7,0.005,True,True,1,Butternut squash casserole,True,4,4.0,True,14,14,True,json-ld,0.019,200,14,14,354.3,313.0,13.2
+bbc-16,en,https://www.bbcgoodfood.com/recipes/easy-vegetable-lasagne,True,200,0.3,0.004,True,True,1,Vegetarian lasagne,True,10,10.0,True,17,17,True,json-ld,0.023,200,17,17,476.7,462.0,3.2
+toh-01,en,https://www.tasteofhome.com/recipes/favorite-chicken-potpie/,True,200,0.86,1.253,True,True,1,Chicken Potpie,True,16,2.0,False,14,14,True,json-ld,0.021,200,14,14,466.1,475.0,1.9
+toh-02,en,https://www.tasteofhome.com/recipes/flavorful-chicken-fajitas/,True,200,0.28,0.476,True,True,1,Chicken Fajitas,True,6,6.0,True,16,16,True,json-ld,0.026,200,14,16,318.9,369.0,13.6
+toh-03,en,https://www.tasteofhome.com/recipes/apple-pie/,True,200,0.3,0.602,True,True,1,Apple Pie,True,8,8.0,True,12,12,True,json-ld,0.017,200,12,12,366.9,467.0,21.4
+sr-01,en,https://www.simplyrecipes.com/recipes/banana_bread/,True,200,1.07,0.23,True,True,1,Banana Bread,True,10,10.0,True,8,8,True,json-ld,0.028,200,7,8,222.1,220.0,1.0
+ll-01,en,https://www.loveandlemons.com/hummus-recipe/,True,200,0.78,0.005,True,True,1,BEST Hummus,True,8,8.0,True,9,9,True,json-ld,0.022,200,8,9,166.5,,
+ll-02,en,https://www.loveandlemons.com/artichoke-pasta-recipe/,True,200,0.54,0.006,True,True,1,Artichoke Pasta,True,3,3.0,True,11,11,True,json-ld,0.022,200,10,11,466.1,,
+ll-03,en,https://www.loveandlemons.com/apple-muffins-recipe/,True,200,0.6,0.005,True,True,1,Apple Muffins,True,12,12.0,True,19,19,True,json-ld,0.026,200,19,19,469.9,,
+cp-01,vi,https://cookpad.com/vn/cong-thuc/16997791,True,200,1.15,0.004,True,True,1,Thịt kho trứng miền quê,True,1,1.0,True,4,4,True,json-ld,0.018,200,4,4,5502.2,,
+cp-02,vi,https://cookpad.com/vn/cong-thuc/17086394,True,200,0.72,0.005,True,True,1,Cá bông lau kho thịt,True,2,2.0,True,4,4,True,json-ld,0.025,200,4,4,403.2,,
+cp-03,vi,https://cookpad.com/vn/cong-thuc/24637599,True,200,0.72,0.004,True,True,1,Thịt Ba Rọi Kho Củ Cải Khô,True,4,4.0,True,10,10,True,json-ld,0.023,200,10,10,283.4,,
+cp-04,vi,https://cookpad.com/vn/cong-thuc/24798454,True,200,0.75,0.004,True,True,1,Thịt Heo Rừng Kho Trứng,True,1,,,9,9,True,json-ld,0.028,200,9,9,1398.4,,
+cp-05,vi,https://cookpad.com/vn/cong-thuc/25199709,True,200,0.71,0.005,True,True,1,Thịt Kho Tàu (Thịt Kho Hột Vịt) Miền Nam,True,10,10.0,True,10,10,True,json-ld,0.023,200,10,10,509.0,,
+dmx-01,vi,https://www.dienmayxanh.com/vao-bep/cach-nau-pho-bo-ha-noi-01185,True,200,1.6,0.005,True,True,1,"2 cách làm sa tế ớt thơm ngon, để được lâu, an toàn tại nhà cực đơn giản",True,4,4.0,True,20,20,True,json-ld,0.023,200,20,20,1815.3,,

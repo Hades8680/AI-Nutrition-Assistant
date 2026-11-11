@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trung Tâm Dữ Liệu</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="top">
+    <h1>🗂️ Trung Tâm Dữ Liệu</h1>
+    <div class="status" aria-label="Trạng thái dịch vụ">
+      <span id="chip-ai" class="chip" title="AI Nutrition backend">AI: …</span>
+      <span id="chip-macros" class="chip" title="Macros Calculator">Macros: …</span>
+    </div>
+    <div class="account" id="account" hidden>
+      <span id="account-email"></span>
+      <button class="btn" id="btn-logout" type="button">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div id="offline-banner" class="banner" role="status" hidden></div>
+
+  <section id="login" class="card login" hidden>
+    <h2>Đăng nhập</h2>
+    <p>Dùng tài khoản Macros Calculator của bạn. Mật khẩu chỉ được gửi tới Macros, không lưu ở đâu cả.</p>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" autocomplete="username" required>
+      <label for="login-password">Mật khẩu</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Đăng nhập</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist" aria-label="Nhóm dữ liệu" id="tabs"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <div id="undo" class="undo" role="status" aria-live="polite" hidden></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="../shared/dietary_rules.js"></script>
+  <script src="../shared/data_client.js"></script>
+  <script src="../shared/nutrition_stats.js"></script>
+  <script src="../shared/local_cache.js"></script>
+  <script src="../shared/undo_queue.js"></script>
+  <script src="../shared/storage_adapter.js"></script>
+  <script src="../shared/backup_format.js"></script>
+  <script src="../shared/confirm_dialog.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -31,12 +31,35 @@
 }
 
 body {
-  width: 380px;
-  min-height: 520px;
+  width: 480px;
+  min-height: 560px;
   background-color: var(--bg-main);
   color: var(--text-primary);
   overflow-x: hidden;
   position: relative;
+}
+
+/* The side panel loads this same page (?view=sidepanel) and is often narrower
+   than 480px: there the page follows the panel's width instead of overflowing,
+   and the header buttons wrap onto a second line. The popup keeps its 480px,
+   which is what sizes the popup window. */
+html.sidepanel body {
+  width: auto;
+  min-width: 0;
+}
+
+html.sidepanel .header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+html.sidepanel .header-actions {
+  flex-wrap: wrap;
+}
+
+html.sidepanel .bridge-row,
+html.sidepanel .input-row {
+  flex-wrap: wrap;
 }
 
 .app-container {
@@ -964,7 +987,333 @@ body {
   transform: scale(1.15);
 }
 
+/* Multi-Recipe Banner & Selector */
+.multi-recipe-card {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.multi-recipe-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #93C5FD;
+}
+
+.multi-icon {
+  font-size: 14px;
+}
+
+.multi-recipe-dropdown {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: #F8FAFC;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+}
+
+.multi-recipe-dropdown:focus {
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+/* 1-Click Meal Logging to Macros */
+.meal-log-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meal-log-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.meal-log-title-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #34D399;
+}
+
+.meal-type-dropdown {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #E2E8F0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  outline: none;
+}
+
+.btn-sm {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  border-radius: var(--radius-sm) !important;
+  white-space: nowrap;
+}
+
+.meal-log-status {
+  font-size: 11px;
+  min-height: 14px;
+  color: #34D399;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+/* Substitutions & Shopping Drawer */
+.sub-drawer-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #818CF8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.substitutions-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.substitution-card {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid #10B981;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sub-flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.sub-orig {
+  color: #F87171;
+  text-decoration: line-through;
+  font-size: 11px;
+}
+
+.sub-arrow {
+  color: #94A3B8;
+  font-size: 10px;
+}
+
+.sub-new {
+  color: #34D399;
+  font-weight: 700;
+}
+
+.sub-badge-cal {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sub-benefit {
+  font-size: 11px;
+  color: #94A3B8;
+  line-height: 1.35;
+}
+
+.shopping-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.shopping-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #E2E8F0;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.shopping-item:hover {
+  background: rgba(30, 41, 59, 0.7);
+}
+
+.shopping-item.checked {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.shopping-checkbox {
+  cursor: pointer;
+  accent-color: #10B981;
+}
+
+.shopping-name {
+  flex: 1;
+}
+
+.shopping-qty {
+  color: #38BDF8;
+  font-weight: 600;
+  font-size: 11px;
+}
 
 
 
 
+
+
+/* ===================================================================
+   Allergy & Health Guard
+   =================================================================== */
+.safety-section { display: flex; flex-direction: column; gap: 8px; }
+
+.allergy-banner {
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 5px;
+}
+.allergy-banner.hidden { display: none; }
+.allergy-banner.sev-critical { background: rgba(239, 68, 68, 0.14); border-color: #EF4444; }
+.allergy-banner.sev-warning  { background: rgba(245, 158, 11, 0.13); border-color: #F59E0B; }
+.allergy-banner.sev-notice   { background: rgba(59, 130, 246, 0.13); border-color: #3B82F6; }
+
+.allergy-banner-head { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.02em; }
+.allergy-banner.sev-critical .allergy-banner-head { color: #FCA5A5; }
+.allergy-banner.sev-warning  .allergy-banner-head { color: #FCD34D; }
+.allergy-banner.sev-notice   .allergy-banner-head { color: #93C5FD; }
+.allergy-banner-icon { font-size: 18px; }
+.allergy-banner-sub { margin: 6px 0 4px; font-size: 12px; color: var(--text-secondary); }
+
+.allergy-banner-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 6px 0 8px; }
+.allergy-banner-list li { font-size: 12px; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.allergy-banner-list li em { color: var(--text-muted); font-style: normal; }
+.allergy-banner-list li.allergy-more { color: var(--text-muted); }
+.allergy-tag {
+  display: inline-block; padding: 1px 7px; margin-right: 4px; border-radius: var(--radius-full);
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+}
+.allergy-banner-list li.sev-critical .allergy-tag { background: rgba(239, 68, 68, 0.25); color: #FCA5A5; }
+.allergy-banner-list li.sev-warning  .allergy-tag { background: rgba(245, 158, 11, 0.25); color: #FCD34D; }
+.allergy-banner-list li.sev-notice   .allergy-tag { background: rgba(59, 130, 246, 0.25); color: #93C5FD; }
+
+.allergy-banner-actions { display: flex; justify-content: flex-end; }
+.allergy-btn { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); border: 1px solid var(--border-subtle); cursor: pointer; }
+.allergy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+.allergy-partial, .allergy-ok {
+  border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; line-height: 1.45;
+}
+.allergy-partial { background: rgba(148, 163, 184, 0.14); border: 1px dashed #94A3B8; color: #CBD5E1; }
+.allergy-ok { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); color: #6EE7B7; }
+.allergy-partial.hidden, .allergy-ok.hidden { display: none; }
+.allergy-disclaimer { font-size: 10.5px; color: var(--text-muted); }
+
+/* ===================================================================
+   Dietary profile chips
+   =================================================================== */
+.dietary-box { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.dietary-note { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.dietary-group { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.dietary-group-head { display: flex; justify-content: space-between; align-items: baseline; }
+.dietary-label { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.dietary-count { font-size: 10px; color: var(--text-muted); }
+.dietary-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 4px; }
+.dietary-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px;
+  border-radius: var(--radius-full); font-size: 12px; background: rgba(99, 102, 241, 0.2); color: #C7D2FE;
+  border: 1px solid rgba(99, 102, 241, 0.4); max-width: 100%; overflow-wrap: anywhere;
+}
+.dietary-chip.chip-allergies { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.45); }
+.dietary-chip.chip-health_conditions { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border-color: rgba(245, 158, 11, 0.45); }
+.dietary-chip-del { border: 0; background: rgba(255, 255, 255, 0.12); color: inherit; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: 10px; line-height: 18px; padding: 0; }
+.dietary-chip-del:hover { background: rgba(255, 255, 255, 0.28); }
+.dietary-add-row { display: flex; gap: 6px; }
+.dietary-input {
+  flex: 1; min-width: 0; padding: 6px 9px; font-size: 12px; color: var(--text-primary);
+  background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+}
+.dietary-input:focus { outline: none; border-color: var(--primary-accent); }
+.dietary-add-btn { white-space: nowrap; }
+.dietary-error { font-size: 11px; color: #F87171; }
+.dietary-error:empty { display: none; }
+.dietary-suggestions { display: flex; flex-wrap: wrap; gap: 4px; }
+.dietary-suggestion {
+  border: 1px dashed var(--border-accent); background: transparent; color: var(--text-secondary);
+  padding: 2px 8px; border-radius: var(--radius-full); font-size: 11px; cursor: pointer;
+}
+.dietary-suggestion:hover { color: var(--text-primary); border-color: var(--primary-accent); }
+
+/* ===================================================================
+   Substitution Agent
+   =================================================================== */
+.agent-result { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.agent-note { font-size: 11px; color: var(--text-muted); padding: 6px 10px; border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm); }
+.agent-card { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-subtle); border-left-width: 4px; display: flex; flex-direction: column; gap: 6px; }
+.agent-card.sev-critical { border-left-color: #EF4444; }
+.agent-card.sev-warning { border-left-color: #F59E0B; }
+.agent-card.sev-notice { border-left-color: #3B82F6; }
+.agent-card-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; overflow-wrap: anywhere; }
+.agent-role { font-size: 10px; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.agent-violates { font-size: 11px; color: var(--text-secondary); }
+.agent-advice { font-size: 12px; color: #FCD34D; line-height: 1.45; }
+.agent-option { display: flex; gap: 8px; padding: 8px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.04); cursor: pointer; align-items: flex-start; }
+.agent-option:hover { background: rgba(255, 255, 255, 0.08); }
+.agent-option input { margin-top: 3px; accent-color: var(--primary-accent); }
+.agent-option-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.agent-option-title { font-size: 13px; }
+.agent-amount { color: var(--text-secondary); font-size: 11px; }
+.agent-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.agent-badge { font-size: 10px; padding: 1px 7px; border-radius: var(--radius-full); background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+.agent-badge.badge-safe { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+.agent-why { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; overflow-wrap: anywhere; }
+.agent-delta { font-size: 11px; color: var(--text-muted); }
+.agent-summary { padding: 10px 12px; border-radius: var(--radius-md); background: rgba(99, 102, 241, 0.12); border: 1px solid var(--border-accent); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+.agent-score { color: var(--text-secondary); font-size: 11.5px; }

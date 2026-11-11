@@ -1,0 +1,23 @@
+TÀI KHOẢN TEST – CHROME EXTENSION (AI Personalized Nutrition & Recipe Assistant)
+=====================================================================
+
+TK-A (hồ sơ đầy đủ: dị ứng tôm/cua, gout, không ăn cay)
+  Email:    qa.a@example.com
+  Mật khẩu: <CHƯA CÓ TRONG PROJECT - điền tay>
+
+TK-B (hồ sơ trống; đã bị xóa ở bước PV-05 trong TEST_RESULTS.md, cần đăng ký lại nếu dùng)
+  Email:    qa.b@example.com
+  Mật khẩu: <CHƯA CÓ TRONG PROJECT - điền tay>
+
+TK-C (tài khoản mới, chưa có lịch sử/bữa ăn/cân nặng)
+  Email:    <CHƯA CÓ TRONG PROJECT - điền tay>
+  Mật khẩu: <CHƯA CÓ TRONG PROJECT - điền tay>
+
+Tham khảo – tài khoản mặc định trong script của Macros Calculator (Macros-Calculator-main/scripts/).
+Chưa xác nhận là tài khoản test của extension; các script này dùng cho chụp màn hình / snapshot DOM:
+  demo@example.com      / demo-password-1      (scripts/screenshots.mjs)
+  snapshot@example.com  / snapshot-password-1  (scripts/dom-snapshot.mjs)
+
+Ghi chú:
+- Đây là tài khoản test trên DB tạm (localhost:8001 / 8000), không dùng cho DB thật.
+- Không commit file này lên git.

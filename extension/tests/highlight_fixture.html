@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Highlight fixture</title>
+  <!-- Manual / browser test page for src/content/highlight.js (see tests/README.md). -->
+</head>
+<body>
+  <h1>Tôm rang sa tế</h1>
+  <h2>Nguyên liệu</h2>
+  <ul id="ingredients">
+    <li id="plain">200g tôm sú</li>
+    <li id="split"><b>1 muỗng</b> sa tế</li>
+    <li id="spaced">100g   gan
+      heo</li>
+    <li id="safe">100g gạo lứt</li>
+    <li id="styled" style="background-color: yellow; text-decoration: line-through" title="giữ nguyên">50g hành lá</li>
+  </ul>
+  <h2>Cách làm</h2>
+  <p id="steps">Cho tôm vào chảo, thêm sa tế và đảo đều.</p>
+  <input id="search" value="200g tôm sú">
+  <textarea id="note">200g tôm sú</textarea>
+  <script id="data" type="application/json">{"x": "200g tôm sú"}</script>
+  <div id="ai-nutrition-floating-widget">200g tôm sú</div>
+  <script src="../src/content/highlight.js"></script>
+</body>
+</html>

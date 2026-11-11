@@ -1,33 +1,92 @@
-// Comprehensive Recipe Extractor for Vietnamese & International Websites
-// Supports: JSON-LD, Microdata, Semantic DOM, Heading Siblings, and Text Heuristics
+// Comprehensive Multi-Recipe Extractor & In-Page Assistant for Manifest V3
+// Supports: JSON-LD Graph/Array, Multi-Heading DOM Sections, Vietnamese Culinary Heuristics,
+// and In-page Floating Smart Widget
 
-function cleanRecipeTitle() {
-  let title = document.querySelector('h1')?.innerText?.trim() || document.title;
-  // Remove site name suffixes (e.g., "- Hướng Nghiệp Á Âu", "| Bách Hóa XANH", "- Cookpad")
+let detectedRecipesCache = [];
+let activeRecipeIndex = 0;
+
+function cleanRecipeTitle(text) {
+  let title = text || document.querySelector('h1')?.innerText?.trim() || document.title;
+  // Remove site name suffixes (e.g., "- Hướng Nghiệp Á Âu", "| Bách Hóa XANH", "- Cookpad", "- Eva.vn")
   title = title.split(/\s*[-–|•]\s*/)[0].trim();
+  // Remove leading numbers or labels like "1. ", "Món 1: " if desired or keep clean
   return title || "Công thức món ăn";
 }
 
-function extractJsonLdRecipe() {
+// The wording rules live in src/shared/ingredient_filter.js (loaded before this file, and unit-tested).
+function isLikelyIngredient(text) {
+  return self.AINutIngredientFilter.isLikelyIngredient(text);
+}
+
+
+// Lines of the section that starts at `headingEl`, read in document order up to the next heading.
+// Some sites wrap the heading in its own box (<div><h2>..</h2></div>) and put the list after the
+// box, so the heading has no useful siblings and walking nextElementSibling finds nothing.
+// keepAll: under an "Nguyên liệu" heading every line is an ingredient ("Gia vị: xì dầu, mắm..."
+// has no quantity), elsewhere the wording decides.
+function collectSectionLines(headingEl, keepAll) {
+  const scope = headingEl.closest('article, main, .content-detail, .detail-content, .post-content, .entry-content') || document.body;
+  const nodes = Array.from(scope.querySelectorAll('h1, h2, h3, h4, p, ul, ol'));
+  const start = nodes.indexOf(headingEl);
+  if (start < 0) return [];
+
+  const lines = [];
+  let lastBlock = null;
+  for (let i = start + 1; i < nodes.length && lines.length < 40; i++) {
+    const el = nodes[i];
+    if (headingEl.contains(el)) continue;
+    if (/^H[1-4]$/.test(el.tagName)) break;                         // the next section begins
+    if (lastBlock && lastBlock.contains(el)) continue;               // list nested in a block already read
+    if (el.closest('figure, figcaption, aside, nav, header, footer')) continue;
+    lastBlock = el;
+
+    const raw = (el.tagName === 'UL' || el.tagName === 'OL')
+      ? Array.from(el.querySelectorAll('li')).map(li => li.innerText)
+      : (el.innerText || '').split('\n');
+    for (const piece of raw) {
+      const line = (piece || '').trim().replace(/\s+/g, ' ').replace(/^[-+•*]\s*/, '');
+      if (line.length < 2 || line.length >= 200) continue;
+      if (keepAll) {
+        if (line.length >= 150) return lines;                        // prose: the list is over
+        lines.push(line);
+      } else if (line.length < 150 && isLikelyIngredient(line)) {
+        lines.push(line);
+      }
+    }
+  }
+  return lines;
+}
+
+// 1. Multi-Recipe Extraction from JSON-LD
+function extractAllJsonLdRecipes() {
+  const recipes = [];
   const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+
   for (const script of scripts) {
     try {
       const data = JSON.parse(script.textContent);
-      let candidate = null;
-      if (data["@type"] === "Recipe" || (Array.isArray(data["@type"]) && data["@type"].includes("Recipe"))) {
-        candidate = data;
-      } else if (data["@graph"]) {
-        candidate = data["@graph"].find(item => item["@type"] === "Recipe" || (Array.isArray(item["@type"]) && item["@type"].includes("Recipe")));
-      } else if (Array.isArray(data)) {
-        candidate = data.find(item => item["@type"] === "Recipe" || (Array.isArray(item["@type"]) && item["@type"].includes("Recipe")));
+      const candidates = [];
+
+      function inspectItem(item) {
+        if (!item || typeof item !== 'object') return;
+        const type = item["@type"];
+        const isRecipe = type === "Recipe" || (Array.isArray(type) && type.includes("Recipe"));
+        if (isRecipe) candidates.push(item);
+        if (Array.isArray(item["@graph"])) {
+          item["@graph"].forEach(inspectItem);
+        }
       }
 
-      if (candidate) {
-        let servings = 1;
-        if (candidate.recipeYield) {
-          const match = String(candidate.recipeYield).match(/\d+/);
-          if (match) servings = parseInt(match[0], 10);
-        }
+      if (Array.isArray(data)) {
+        data.forEach(inspectItem);
+      } else {
+        inspectItem(data);
+      }
+
+      for (const candidate of candidates) {
+        // Rules live in src/shared/yield_parser.js (loaded before this file, unit-tested):
+        // "2 potpies (8 servings each)" must be 16, not 2.
+        const servings = self.AINutYieldParser.servingsFromYield(candidate.recipeYield);
 
         let instructions = [];
         if (candidate.recipeInstructions) {
@@ -39,43 +98,136 @@ function extractJsonLdRecipe() {
         }
 
         const ingredients = Array.isArray(candidate.recipeIngredient) ? candidate.recipeIngredient : (candidate.ingredients || []);
-        if (ingredients.length > 0) {
-          return {
+        if (ingredients && ingredients.length > 0) {
+          recipes.push({
             name: candidate.name || cleanRecipeTitle(),
             source_url: window.location.href,
             servings: servings,
             raw_ingredients_text: ingredients,
             instructions: instructions,
             source: "json-ld"
-          };
+          });
         }
       }
     } catch (e) {
-      console.warn("[Nutrition Assistant] Error parsing JSON-LD script:", e);
+      // Ignore JSON parse errors in invalid LD scripts
     }
   }
-  return null;
+
+  return recipes;
 }
 
-function extractDomRecipe() {
+// 2. Multi-Recipe Extraction from DOM Headings (e.g., "1. Sườn xào...", "2. Canh bí đỏ...")
+function extractMultiRecipesFromDom() {
+  const recipes = [];
+  const headingCandidates = document.querySelectorAll('h2, h3, h4');
+  const multiRecipePattern = /^(?:món\s*(?:số)?\s*\d+|bài\s*\d+|\d+[\.\:\-\/]|công\s*thức\s*\d+)\s*[:.-]?\s*(.+)/i;
+  const foodKeywordsPattern = /(thịt|cá|bò|gà|heo|tôm|canh|sườn|kho|xào|hấp|chiên|nướng|lẩu|gỏi|nộm|cháo|súp|bún|phở|chè)/i;
+
+  const procedureHeadingPattern = /(cách\s*làm|cách\s*nấu|cách\s*chế\s*biến|hướng\s*dẫn|các\s*bước|thực\s*hiện|bước\s*\d|lưu\s*ý|mẹo|thưởng\s*thức|yêu\s*cầu\s*thành\s*phẩm)/i;
+  const foundSections = [];
+
+  headingCandidates.forEach(h => {
+    const text = h.innerText?.trim();
+    if (!text || text.length < 4 || text.length > 120) return;
+
+    // "2. Cách làm ...", "3. Một số lưu ý ..." are numbered like dishes but hold method and tips.
+    if (procedureHeadingPattern.test(text)) return;
+    if (multiRecipePattern.test(text) || (foodKeywordsPattern.test(text) && !text.toLowerCase().includes('cách làm') && !text.toLowerCase().includes('lưu ý'))) {
+      foundSections.push(h);
+    }
+  });
+
+  if (foundSections.length >= 2) {
+    for (let i = 0; i < foundSections.length; i++) {
+      const headingEl = foundSections[i];
+      const nextHeadingEl = foundSections[i + 1] || null;
+      const headingText = headingEl.innerText.trim();
+      // "1. Nguyên liệu làm thịt kho củ cải" names a section of the article, not the dish:
+      // the dish is the article's own title.
+      const isIngredientHeading = /(nguyên\s*liệu|thành\s*phần)/i.test(headingText);
+      const recipeTitle = isIngredientHeading ? cleanRecipeTitle() : headingText;
+      const ingredients = [];
+
+      let current = headingEl.nextElementSibling;
+      let depth = 0;
+
+      while (current && current !== nextHeadingEl && depth < 30) {
+        depth++;
+        // Check for ingredient lists
+        if (current.tagName === 'UL' || current.tagName === 'OL') {
+          current.querySelectorAll('li').forEach(li => {
+            const txt = li.innerText?.trim()?.replace(/\s+/g, ' ');
+            // Under an "Nguyên liệu" heading every item is an ingredient, including "Gia vị: muối, tiêu"
+            // that has no quantity. Elsewhere the wording decides.
+            const keep = isIngredientHeading ? (txt && txt.length > 1 && txt.length < 200) : (txt && isLikelyIngredient(txt));
+            if (keep) {
+              ingredients.push(txt);
+            }
+          });
+        } else if (current.tagName === 'P' || current.tagName === 'DIV') {
+          const lines = current.innerText.split('\n').map(l => l.trim()).filter(Boolean);
+          for (const line of lines) {
+            if (line.length < 150 && isLikelyIngredient(line)) {
+              ingredients.push(line.replace(/^[-+•*]\s*/, ''));
+            }
+          }
+        }
+        current = current.nextElementSibling;
+      }
+
+      if (ingredients.length < 2) {
+        ingredients.length = 0;
+        ingredients.push(...collectSectionLines(headingEl, isIngredientHeading));
+      }
+
+      if (ingredients.length >= 2) {
+        recipes.push({
+          name: recipeTitle,
+          source_url: window.location.href,
+          servings: 1,
+          raw_ingredients_text: ingredients,
+          instructions: [],
+          source: "dom-multi-section"
+        });
+      }
+    }
+  }
+
+  return recipes;
+}
+
+// 3. Single Recipe Extraction (Fallback)
+function extractSingleRecipeFromDom() {
   const title = cleanRecipeTitle();
   const ingredients = [];
 
-  // 1. Direct Schema itemprop search
+  // Detect servings from DOM
+  let detectedServings = 1;
+  const yieldEl = document.querySelector('[itemprop="recipeYield"], .recipe-yield, .yield, .servings, .khau-phan, .phan-an, .recipe-meta, .cook-time');
+  if (yieldEl) {
+    const m = yieldEl.innerText.match(/(\d+)\s*(?:-\s*(\d+))?\s*(người|phần|khẩu phần|servings?|portions?)/i) || yieldEl.innerText.match(/\d+/);
+    if (m) {
+      const parsed = parseInt(m[1] || m[0], 10);
+      if (parsed > 0 && parsed <= 50) detectedServings = parsed;
+    }
+  }
+
+  // Schema itemprop search
   const itempropEls = document.querySelectorAll('[itemprop="recipeIngredient"], [itemprop="ingredients"]');
   if (itempropEls.length > 0) {
     itempropEls.forEach(el => {
-      const text = el.innerText?.trim();
+      const text = el.innerText?.trim()?.replace(/\s+/g, ' ');
       if (text && text.length > 1 && text.length < 250) {
         ingredients.push(text);
       }
     });
     if (ingredients.length > 0) {
-      return { name: title, source_url: window.location.href, servings: 1, raw_ingredients_text: ingredients, instructions: [], source: "microdata" };
+      return { name: title, source_url: window.location.href, servings: detectedServings, raw_ingredients_text: ingredients, instructions: [], source: "microdata" };
     }
   }
 
-  // 2. Platform specific / Class based selectors
+  // Class based selectors
   const specificSelectors = [
     '.recipe-ingredients li',
     '.ingredients-list li',
@@ -96,19 +248,18 @@ function extractDomRecipe() {
     if (els.length >= 2) {
       const candidateList = [];
       els.forEach(el => {
-        const text = el.innerText?.trim();
+        const text = el.innerText?.trim()?.replace(/\s+/g, ' ');
         if (text && text.length >= 2 && text.length <= 200 && !text.includes('\n\n')) {
           candidateList.push(text);
         }
       });
-      // Check if items look like food ingredients
       if (candidateList.some(isLikelyIngredient)) {
-        return { name: title, source_url: window.location.href, servings: 1, raw_ingredients_text: candidateList, instructions: [], source: "dom-selectors" };
+        return { name: title, source_url: window.location.href, servings: detectedServings, raw_ingredients_text: candidateList, instructions: [], source: "dom-selectors" };
       }
     }
   }
 
-  // 3. Smart Vietnamese Heading Navigation (e.g. Hướng Nghiệp Á Âu, Bếp Gia Đình, Eva, etc.)
+  // Smart Vietnamese Heading Navigation
   const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6, strong, b, p.heading, span.heading');
   const ingredientRegex = /(nguyên\s*liệu|thành\s*phần|chuẩn\s*bị\s*nguyên\s*liệu|cần\s*chuẩn\s*bị)/i;
   const stopHeadingRegex = /(cách\s*làm|hướng\s*dẫn|các\s*bước|thực\s*hiện|bước\s*\d|lưu\s*ý|thưởng\s*thức|yêu\s*cầu)/i;
@@ -116,31 +267,34 @@ function extractDomRecipe() {
   for (const h of headings) {
     const hText = h.innerText?.trim() || "";
     if (ingredientRegex.test(hText) && !stopHeadingRegex.test(hText)) {
-      // Look at immediate siblings or parent siblings
       let sibling = h.nextElementSibling;
       let depth = 0;
       while (sibling && depth < 20) {
         depth++;
         const sibText = sibling.innerText?.trim() || "";
-        
-        // Stop if we hit the next major section (e.g. "Cách làm")
         if (sibling.matches && sibling.matches('h1, h2, h3, h4, h5, h6') && stopHeadingRegex.test(sibText)) {
           break;
         }
 
-        // If it's a list (ul/ol)
         if (sibling.tagName === 'UL' || sibling.tagName === 'OL') {
           const listItems = sibling.querySelectorAll('li');
           listItems.forEach(li => {
-            const txt = li.innerText?.trim();
+            const txt = li.innerText?.trim()?.replace(/\s+/g, ' ');
             if (txt && txt.length > 1 && txt.length < 200) {
               ingredients.push(txt);
             }
           });
           if (ingredients.length > 0) break;
+        } else if ((sibling.tagName === 'P' || sibling.tagName === 'DIV') && sibling.querySelector('ul li, ol li')) {
+          // The structure already says "ingredient list", so keep every item instead of filtering by
+          // wording (which dropped "Ớt: 1 quả" and "Củ cải trắng: 3 củ").
+          sibling.querySelectorAll('ul li, ol li').forEach(li => {
+            const txt = li.innerText?.trim()?.replace(/\s+/g, ' ');
+            if (txt && txt.length > 1 && txt.length < 200) ingredients.push(txt);
+          });
+          if (ingredients.length > 0) break;
         } else if (sibling.tagName === 'P' || sibling.tagName === 'DIV') {
-          // Paragraph listing individual ingredients
-          const lines = sibText.split('\n').map(l => l.trim()).filter(Boolean);
+          const lines = sibText.split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
           for (const line of lines) {
             if (stopHeadingRegex.test(line)) break;
             if (line.length > 2 && line.length < 180 && (isLikelyIngredient(line) || line.startsWith('-') || line.startsWith('+') || line.startsWith('•'))) {
@@ -151,79 +305,189 @@ function extractDomRecipe() {
         sibling = sibling.nextElementSibling;
       }
 
+      if (ingredients.length === 0) {
+        ingredients.push(...collectSectionLines(h, true));
+      }
+
       if (ingredients.length > 0) {
-        return { name: title, source_url: window.location.href, servings: 1, raw_ingredients_text: ingredients, instructions: [], source: "heading-sibling-scan" };
+        return { name: title, source_url: window.location.href, servings: detectedServings, raw_ingredients_text: ingredients, instructions: [], source: "heading-sibling-scan" };
       }
     }
   }
 
-  // 4. Heuristic Paragraph / Line Scanning in Article Content
+  // Heuristic Scan
   const articleContent = document.querySelector('article, .post-content, .entry-content, .detail-content, .content-detail, main') || document.body;
   if (articleContent) {
     const allParagraphs = articleContent.querySelectorAll('p, li');
     const matched = [];
     allParagraphs.forEach(p => {
-      const text = p.innerText?.trim() || "";
-      if (text.length > 2 && text.length < 150 && isLikelyIngredient(text)) {
+      const text = p.innerText?.trim()?.replace(/\s+/g, ' ');
+      if (text && text.length > 2 && text.length < 150 && isLikelyIngredient(text)) {
         matched.push(text);
       }
     });
-    if (matched.length >= 2) {
+    if (matched.length >= 4) {
       return { name: title, source_url: window.location.href, servings: 1, raw_ingredients_text: matched, instructions: [], source: "content-scan" };
     }
   }
 
-  return {
-    name: title,
-    source_url: window.location.href,
-    servings: 1,
-    raw_ingredients_text: ingredients,
-    instructions: [],
-    source: "dom-fallback"
-  };
+  return null;
 }
 
-function isLikelyIngredient(text) {
-  if (!text || typeof text !== 'string') return false;
-  const lower = text.toLowerCase();
-  
-  // Exclude instructions / generic tips
-  if (lower.includes('bước ') || lower.includes('đun sôi') || lower.includes('phi thơm') || lower.includes('trộn đều')) {
-    return false;
+// Master Extraction Function
+function getAllPageRecipes() {
+  // 1. Try JSON-LD
+  const jsonLdRecipes = extractAllJsonLdRecipes();
+  if (jsonLdRecipes.length > 0) {
+    detectedRecipesCache = jsonLdRecipes;
+    return jsonLdRecipes;
   }
 
-  // Vietnamese unit / quantity patterns
-  const unitPatterns = /\b(\d+|một|hai|ba|nửa|ít|chút)\s*(g|gr|gram|kg|kilogram|ml|l|lit|lít|muỗng|thìa|tbsp|tsp|tép|củ|trái|quả|lát|miếng|bát|chén|gam|con|cây|nhánh|gói|hộp|lon|bó)\b/i;
-  
-  // Common Vietnamese food words
-  const foodKeywords = /\b(thịt|bò|heo|lợn|gà|cá|tôm|trứng|sữa|bơ|dầu|muối|tiêu|đường|nước mắm|hành|tỏi|gừng|khoai tây|cà rốt|măng tây|rau|ớt|nấm|phô mai|mì|gạo|bún|bánh|lá thyme|lá thơm|rượu vang|sốt|tiêu đỏ|tiêu đen|nước cốt)\b/i;
+  // 2. Try Multi-Section DOM
+  const multiDomRecipes = extractMultiRecipesFromDom();
+  if (multiDomRecipes.length > 0) {
+    detectedRecipesCache = multiDomRecipes;
+    return multiDomRecipes;
+  }
 
-  return unitPatterns.test(lower) || foodKeywords.test(lower);
+  // 3. Try Single DOM
+  const singleDom = extractSingleRecipeFromDom();
+  if (singleDom && singleDom.raw_ingredients_text && singleDom.raw_ingredients_text.length > 0) {
+    detectedRecipesCache = [singleDom];
+    return detectedRecipesCache;
+  }
+
+  detectedRecipesCache = [];
+  return [];
 }
 
-function getPageRecipe() {
-  const jsonLd = extractJsonLdRecipe();
-  if (jsonLd && jsonLd.raw_ingredients_text.length > 0) {
-    return jsonLd;
-  }
-  const domResult = extractDomRecipe();
-  if (domResult && domResult.raw_ingredients_text && domResult.raw_ingredients_text.length > 0) {
-    return domResult;
-  }
-  return {
-    name: cleanRecipeTitle(),
-    source_url: window.location.href,
-    servings: 1,
-    raw_ingredients_text: [],
-    source: "not-found"
-  };
+// In-Page Floating Assistant Widget (Smart Non-Intrusive UI)
+function injectFloatingAssistantWidget(recipes) {
+  if (document.getElementById("ai-nutrition-floating-widget")) return;
+  if (!recipes || recipes.length === 0) return;
+
+  const widget = document.createElement("div");
+  widget.id = "ai-nutrition-floating-widget";
+  widget.style.position = "fixed";
+  widget.style.bottom = "24px";
+  widget.style.right = "24px";
+  widget.style.zIndex = "999999";
+  widget.style.display = "flex";
+  widget.style.alignItems = "center";
+  widget.style.gap = "10px";
+  widget.style.padding = "10px 16px";
+  widget.style.backgroundColor = "rgba(17, 24, 39, 0.95)";
+  widget.style.color = "#ffffff";
+  widget.style.borderRadius = "30px";
+  widget.style.boxShadow = "0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(16, 185, 129, 0.4)";
+  widget.style.cursor = "pointer";
+  widget.style.backdropFilter = "blur(12px)";
+  widget.style.fontFamily = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+  widget.style.fontSize = "13px";
+  widget.style.transition = "all 0.3s ease";
+
+  const countText = recipes.length > 1 ? `${recipes.length} món ăn` : "1 công thức";
+  widget.innerHTML = `
+    <span style="font-size: 20px;">🥗</span>
+    <div>
+      <div style="font-weight: 700; color: #10B981; line-height: 1.2;">AI Nutrition</div>
+      <div style="font-size: 11px; color: #D1D5DB;">Phát hiện ${countText}</div>
+    </div>
+    <button id="ai-widget-close-btn" style="background: none; border: none; color: #9CA3AF; font-size: 16px; cursor: pointer; padding: 0 4px; margin-left: 6px;">✕</button>
+  `;
+
+  widget.addEventListener("mouseenter", () => {
+    widget.style.transform = "translateY(-3px) scale(1.02)";
+    widget.style.boxShadow = "0 15px 30px -5px rgba(16, 185, 129, 0.4), 0 0 0 1px rgba(16, 185, 129, 0.7)";
+  });
+  widget.addEventListener("mouseleave", () => {
+    widget.style.transform = "translateY(0) scale(1)";
+    widget.style.boxShadow = "0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(16, 185, 129, 0.4)";
+  });
+
+  widget.addEventListener("click", (e) => {
+    if (e.target.id === "ai-widget-close-btn") {
+      widget.remove();
+      return;
+    }
+    // Attempt to open side panel
+    const hint = widget.querySelector("div div:last-child") || widget;
+    function say(text) {
+      const old = hint.textContent;
+      hint.textContent = text;
+      setTimeout(() => { hint.textContent = old; }, 3500);
+    }
+    try {
+      chrome.runtime.sendMessage({ action: "OPEN_SIDE_PANEL" }, (res) => {
+        // After the extension is reloaded, this page's script is orphaned: tell the person what to do.
+        if (chrome.runtime.lastError) { say("Tải lại trang (F5) để dùng"); return; }
+        if (res && res.success === false) say("Không mở được Side Panel");
+      });
+    } catch (err) {
+      say("Tải lại trang (F5) để dùng");
+    }
+  });
+
+  document.body.appendChild(widget);
 }
 
-// Listen for messages from Extension Popup
+// Initial Auto-Scan on Page Load
+function runAutoScan() {
+  const recipes = getAllPageRecipes();
+  if (recipes.length > 0) {
+    injectFloatingAssistantWidget(recipes);
+    try {
+      chrome.runtime.sendMessage({ action: "UPDATE_RECIPE_BADGE", count: recipes.length });
+    } catch (e) {
+      // Context invalidated or extension reloading
+    }
+  }
+}
+
+// Run scan when ready
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  setTimeout(runAutoScan, 800);
+} else {
+  window.addEventListener("DOMContentLoaded", () => setTimeout(runAutoScan, 800));
+}
+
+// Listen for messages from Extension Popup or Side Panel
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === "EXTRACT_RECIPE") {
-    const recipeData = getPageRecipe();
-    sendResponse({ success: true, data: recipeData });
+  if (request.action === "EXTRACT_RECIPES") {
+    const recipes = getAllPageRecipes();
+    sendResponse({
+      success: true,
+      count: recipes.length,
+      is_multi: recipes.length > 1,
+      recipes: recipes,
+      data: recipes[activeRecipeIndex] || recipes[0] || null
+    });
+  } else if (request.action === "EXTRACT_RECIPE") {
+    const recipes = getAllPageRecipes();
+    const current = recipes[activeRecipeIndex] || recipes[0] || {
+      name: cleanRecipeTitle(),
+      source_url: window.location.href,
+      servings: 1,
+      raw_ingredients_text: [],
+      source: "not-found"
+    };
+    sendResponse({ success: true, data: current });
+  } else if (request.action === "HIGHLIGHT_INGREDIENTS") {
+    const result = window.AINutHighlight
+      ? window.AINutHighlight.highlight(request.items)
+      : { matched: 0, total: 0 };
+    sendResponse({ success: true, ...result });
+  } else if (request.action === "CLEAR_HIGHLIGHTS") {
+    if (window.AINutHighlight) window.AINutHighlight.clear();
+    sendResponse({ success: true });
+  } else if (request.action === "SELECT_RECIPE_INDEX") {
+    const idx = parseInt(request.index, 10);
+    if (!isNaN(idx) && detectedRecipesCache[idx]) {
+      activeRecipeIndex = idx;
+      sendResponse({ success: true, data: detectedRecipesCache[idx] });
+    } else {
+      sendResponse({ success: false, message: "Index out of bounds" });
+    }
   }
   return true;
 });

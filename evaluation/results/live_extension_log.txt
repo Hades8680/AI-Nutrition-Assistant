@@ -1,0 +1,51 @@
+Extension: chrome-extension://maaffpooaeenmemgcjhlbmjiicjoginl/src/background/service_worker.js
+bbc-01   load=200 recipes=1 scan=0.015s 
+bbc-02   load=200 recipes=1 scan=0.01s 
+bbc-03   load=200 recipes=1 scan=0.005s 
+bbc-04   load=200 recipes=1 scan=0.006s 
+bbc-05   load=200 recipes=1 scan=0.006s 
+bbc-06   load=200 recipes=1 scan=0.006s 
+bbc-07   load=200 recipes=1 scan=0.007s 
+bbc-08   load=200 recipes=1 scan=0.005s 
+bbc-09   load=200 recipes=1 scan=0.008s 
+bbc-10   load=200 recipes=1 scan=0.006s 
+bbc-11   load=200 recipes=1 scan=0.006s 
+bbc-12   load=200 recipes=1 scan=0.004s 
+bbc-13   load=200 recipes=1 scan=0.007s 
+bbc-14   load=200 recipes=1 scan=0.004s 
+bbc-15   load=200 recipes=1 scan=0.005s 
+bbc-16   load=200 recipes=1 scan=0.006s 
+toh-01   load=200 recipes=1 scan=0.018s 
+toh-02   load=200 recipes=1 scan=0.646s 
+toh-03   load=200 recipes=1 scan=0.352s 
+sr-01    load=200 recipes=1 scan=0.019s 
+ll-01    load=200 recipes=1 scan=0.005s 
+ll-02    load=200 recipes=1 scan=0.006s 
+ll-03    load=200 recipes=1 scan=0.005s 
+cp-01    load=200 recipes=1 scan=0.005s 
+cp-02    load=200 recipes=1 scan=0.004s 
+cp-03    load=200 recipes=1 scan=0.004s 
+cp-04    load=200 recipes=1 scan=0.004s 
+cp-05    load=200 recipes=1 scan=0.005s 
+dmx-01   load=200 recipes=1 scan=0.005s 
+
+=== TỔNG HỢP (trang thật + extension thật) ===
+pages                        29
+page_loaded                  29
+page_loaded_pct              100.0
+extension_detected           29
+extension_detected_pct       100.0
+extract_success              29
+extract_success_pct          100.0
+name_ok_pct                  100.0
+servings_ok_pct              96.4
+widget_injected_pct          100.0
+ingredient_recognition_pct   98.2
+kcal_pages_with_reference    20
+kcal_mape_pct                21.4
+kcal_median_error_pct        13.1
+kcal_within_20pct            13
+scan_p50_s                   0.006
+scan_p95_s                   0.219
+analyze_p50_s                0.024
+analyze_p95_s                0.066

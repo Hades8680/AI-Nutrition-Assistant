@@ -1,21 +1,32 @@
 {
   "manifest_version": 3,
   "name": "AI Personalized Nutrition & Recipe Assistant",
-  "version": "1.0.0",
-  "description": "Smart personalized recipe nutrition analyzer, compatibility scoring, and AI meal recommendations.",
+  "version": "1.4.0",
+  "description": "Smart personalized recipe nutrition analyzer, multi-recipe detection, compatibility scoring, meal logging, and AI dietary recommendations.",
   "permissions": [
     "activeTab",
     "storage",
-    "scripting"
+    "scripting",
+    "sidePanel",
+    "contextMenus"
   ],
   "host_permissions": [
     "http://localhost:8000/*",
     "http://127.0.0.1:8000/*",
+    "http://localhost:8001/*",
+    "http://127.0.0.1:8001/*",
     "<all_urls>"
   ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_title": "Analyze Recipe Nutrition"
+  },
+  "side_panel": {
+    "default_path": "src/popup/popup.html"
   },
   "background": {
     "service_worker": "src/background/service_worker.js"
@@ -23,7 +34,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/content/content_script.js"],
+      "js": ["src/shared/ingredient_filter.js", "src/shared/yield_parser.js", "src/content/highlight.js", "src/content/content_script.js"],
       "run_at": "document_idle"
     }
   ]

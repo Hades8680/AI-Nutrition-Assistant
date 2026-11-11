@@ -21,7 +21,10 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="btn-substitutions" class="icon-btn" title="Gợi ý thay thế nguyên liệu & Đi chợ">🛒 Đi chợ</button>
+        <button id="btn-open-sidepanel" class="icon-btn" title="Ghim mở trên Side Panel (Cửa sổ cạnh)">📌 Ghim</button>
         <button id="btn-history" class="icon-btn" title="Lịch sử phân tích món ăn">📜 Lịch sử</button>
+        <button id="btn-data-center" class="icon-btn" title="Trung Tâm Dữ Liệu: quản lý lịch sử, dị ứng, bữa ăn, sao lưu">🗂️ Dữ liệu</button>
         <button id="btn-settings" class="icon-btn" title="Hồ sơ & Cài đặt">⚙️ Hồ sơ</button>
       </div>
 
@@ -31,7 +34,7 @@
     <div class="bridge-status-card">
       <div class="bridge-user-row">
         <span class="bridge-title">👤 TÀI KHOẢN HIỆN TẠI:</span>
-        <span id="current-user-email" class="active-user-badge">demouser@example.com</span>
+        <span id="current-user-email" class="active-user-badge">—</span>
       </div>
       <div class="bridge-divider"></div>
       <div class="bridge-row">
@@ -46,7 +49,7 @@
         <div class="bridge-col text-right">
           <span class="bridge-title">🌐 TRANG CÔNG THỨC</span>
           <div class="bridge-val">
-            <span id="bridge-web-text" class="web-badge">Bách Hóa Xanh / Web</span>
+            <span id="bridge-web-text" class="web-badge">—</span>
           </div>
         </div>
       </div>
@@ -57,13 +60,13 @@
 
     <div id="auth-section" class="card auth-card hidden">
       <h2 class="section-title">Đăng Nhập Tài Khoản</h2>
-      <p class="section-desc">Kết nối với hồ sơ dinh dưỡng cá nhân của bạn</p>
+      <p class="section-desc">Dùng tài khoản Macros Calculator của bạn. Mật khẩu chỉ gửi tới Macros Calculator, tiện ích không lưu mật khẩu.</p>
       
       <!-- Quick Accounts Selection -->
       <div id="saved-accounts-section" class="saved-accounts-group">
         <div class="saved-accounts-header">
-          <label class="small-label">Tài khoản đã lưu:</label>
-          <button type="button" id="btn-clear-accounts" class="text-btn-xs" title="Xóa toàn bộ tài khoản đã lưu">Xóa danh sách</button>
+          <label class="small-label">Email đã dùng:</label>
+          <button type="button" id="btn-clear-accounts" class="text-btn-xs" title="Xóa danh sách email đã dùng">Xóa danh sách</button>
         </div>
         <div id="saved-accounts-chips" class="account-chips-container"></div>
       </div>
@@ -71,14 +74,14 @@
 
       <div class="input-group">
         <label>Email</label>
-        <input type="email" id="login-email" list="saved-emails-list" value="demouser@example.com" placeholder="email@example.com" autocomplete="on">
+        <input type="email" id="login-email" list="saved-emails-list" placeholder="email@example.com" autocomplete="username">
         <datalist id="saved-emails-list"></datalist>
       </div>
 
       <div class="input-group">
         <label>Mật khẩu</label>
         <div class="password-wrapper">
-          <input type="password" id="login-password" value="secretpassword123" placeholder="Nhập mật khẩu...">
+          <input type="password" id="login-password" placeholder="Nhập mật khẩu (tối thiểu 8 ký tự khi đăng ký)..." autocomplete="current-password">
           <button type="button" id="btn-toggle-password" class="btn-toggle-pwd" title="Bấm để Hiện / Ẩn mật khẩu">👁️</button>
         </div>
       </div>
@@ -115,7 +118,15 @@
     <!-- Main Nutrition Assistant View -->
     <main id="main-section" class="main-content">
 
-      
+      <!-- Multi-Recipe Detected Banner (Phase 1) -->
+      <div id="multi-recipe-banner" class="multi-recipe-card hidden">
+        <div class="multi-recipe-header">
+          <span class="multi-icon">🍲</span>
+          <span>Phát hiện <strong id="multi-recipe-count">0</strong> món trong bài viết:</span>
+        </div>
+        <select id="multi-recipe-select" class="multi-recipe-dropdown"></select>
+      </div>
+
       <!-- Recipe Title & Serving Adjuster -->
       <section class="card recipe-card">
         <div class="recipe-meta">
@@ -131,6 +142,24 @@
             <button id="btn-inc-serving" class="stepper-btn" title="Tăng khẩu phần">+</button>
           </div>
         </div>
+      </section>
+
+      <!-- Allergy & Health Guard result: sits above the macros and the score -->
+      <section id="safety-section" class="safety-section hidden">
+        <div id="allergy-banner" class="allergy-banner hidden" role="alert">
+          <div class="allergy-banner-head">
+            <span id="allergy-banner-icon" class="allergy-banner-icon">🚨</span>
+            <strong id="allergy-banner-title"></strong>
+          </div>
+          <p id="allergy-banner-sub" class="allergy-banner-sub"></p>
+          <ul id="allergy-banner-list" class="allergy-banner-list"></ul>
+          <div class="allergy-banner-actions">
+            <button id="btn-banner-substitute" class="btn btn-sm allergy-btn">💡 Xem giải pháp thay thế an toàn</button>
+          </div>
+        </div>
+        <div id="allergy-partial" class="allergy-partial hidden" role="status"></div>
+        <div id="allergy-ok" class="allergy-ok hidden" role="status"></div>
+        <p class="allergy-disclaimer">Thông tin tham khảo, không thay thế tư vấn y tế.</p>
       </section>
 
       <!-- Nutrition Breakdown (4 Macro Cards) -->
@@ -175,11 +204,11 @@
       <!-- User Daily Target Reference -->
       <section class="card target-summary-card">
         <div class="target-header">
-          <span class="target-title">HỒ SƠ CỦA BẠN (<span id="user-goal-label">Giảm cân</span>)</span>
-          <span id="user-calorie-budget" class="target-badge">2300 kcal / 160g Prot</span>
+          <span class="target-title">HỒ SƠ CỦA BẠN (<span id="user-goal-label">—</span>)</span>
+          <span id="user-calorie-budget" class="target-badge">— kcal / — g Prot</span>
         </div>
         <div class="progress-bar-container">
-          <div id="calorie-progress" class="progress-bar" style="width: 24%;"></div>
+          <div id="calorie-progress" class="progress-bar" style="width: 0%;"></div>
         </div>
       </section>
 
@@ -187,13 +216,13 @@
       <section class="card score-card">
         <div class="score-header">
           <div class="score-badge-circle" id="score-circle">
-            <span id="score-number" class="score-number">84</span>
+            <span id="score-number" class="score-number">--</span>
             <span class="score-total">/100</span>
           </div>
           <div class="score-details">
             <span class="score-caption">MỨC ĐỘ PHÙ HỢP VỚI BẠN</span>
-            <h3 id="score-tier" class="score-tier">PHÙ HỢP</h3>
-            <p id="score-subtext" class="score-subtext">Lượng calo tối ưu cho một bữa ăn</p>
+            <h3 id="score-tier" class="score-tier">ĐANG PHÂN TÍCH</h3>
+            <p id="score-subtext" class="score-subtext"></p>
           </div>
         </div>
 
@@ -208,6 +237,26 @@
           </p>
           <div id="ai-recommendations-list" class="ai-recs"></div>
         </div>
+      </section>
+
+      <!-- 1-Click Meal Logging to Macros (Phase 2) -->
+      <section class="card meal-log-card">
+        <div class="meal-log-header">
+          <div class="meal-log-title-group">
+            <span>🍱</span>
+            <span>Ghi vào Macros:</span>
+          </div>
+          <select id="meal-type-select" class="meal-type-dropdown">
+            <option value="lunch" selected>Bữa trưa</option>
+            <option value="breakfast">Bữa sáng</option>
+            <option value="dinner">Bữa tối</option>
+            <option value="snack">Bữa phụ</option>
+          </select>
+          <button id="btn-log-meal" class="btn btn-primary btn-sm" title="Ghi nhận ngay món này vào nhật ký calo hôm nay của Macros Calculator">
+            <span>✅ Ghi nhận</span>
+          </button>
+        </div>
+        <div id="meal-log-status" class="meal-log-status"></div>
       </section>
 
       <!-- Export & Action Controls -->
@@ -240,10 +289,14 @@
           <span class="drawer-acc-title">👤 TÀI KHOẢN ĐANG ĐĂNG NHẬP:</span>
           <div class="drawer-acc-val">
             <span class="status-indicator-dot"></span>
-            <strong id="drawer-user-email">demouser@example.com</strong>
+            <strong id="drawer-user-email">—</strong>
           </div>
         </div>
 
+        <!-- Editable, but only sent when a field was actually changed, and after a
+             confirmation: saving recalculates the calorie/macro goals in Macros. -->
+        <fieldset id="prof-body" style="border:0;padding:0;margin:0;min-width:0">
+        <p class="dietary-note">Đổi bất kỳ ô nào rồi bấm Lưu: mục tiêu calo và macro trong Macros Calculator sẽ được tính lại theo hồ sơ mới.</p>
         <div class="input-row">
 
           <div class="input-group">
@@ -270,15 +323,9 @@
           </div>
         </div>
 
-        <div class="input-row">
-          <div class="input-group">
-            <label>Cân nặng mục tiêu (kg - tùy chọn)</label>
-            <input type="number" id="prof-target-weight" placeholder="VD: 70" min="20" max="300">
-          </div>
-          <div class="input-group">
-            <label>Tốc độ đổi cân/tuần (kg/tuần)</label>
-            <input type="number" id="prof-weekly-rate" step="0.1" placeholder="VD: -0.5">
-          </div>
+        <div class="input-group">
+          <label>Tốc độ đổi cân/tuần (kg/tuần - tùy chọn)</label>
+          <input type="number" id="prof-weekly-rate" step="0.1" placeholder="VD: -0.5">
         </div>
 
         <div class="input-group">
@@ -304,14 +351,15 @@
             <option value="muscle_gain">Tăng cơ bắp (+300 kcal, Protein cao)</option>
           </select>
         </div>
+        </fieldset>
 
-        <div class="sync-macros-box">
-          <button id="btn-sync-macros" class="btn btn-secondary btn-full" title="Đồng bộ chỉ số thể trạng và mục tiêu từ Macros Calculator API">
-            🔄 Đồng bộ từ Macros-Calculator
-          </button>
-          <span id="sync-status" class="sync-msg"></span>
+        <div class="dietary-box">
+          <h4 class="sub-drawer-title">🛡️ Dị ứng &amp; Kiêng khem</h4>
+          <p class="dietary-note">Lưu trực tiếp vào Macros Calculator. Dùng để cảnh báo trên công thức và gợi ý thay thế nguyên liệu.</p>
+          <div id="dietary-groups"></div>
+          <div id="dietary-status" class="status-msg"></div>
         </div>
-
+        <div id="profile-status" class="status-msg"></div>
 
         <div class="btn-row">
           <button id="btn-save-profile" class="btn btn-primary">Lưu Hồ Sơ</button>
@@ -326,7 +374,7 @@
       <div class="drawer-header">
         <div>
           <h3>Lịch Sử Sử Dụng</h3>
-          <span id="history-user-email" class="history-subtitle">demouser@example.com</span>
+          <span id="history-user-email" class="history-subtitle">—</span>
         </div>
         <div class="drawer-header-actions">
           <button id="btn-clear-history" class="text-btn-xs text-danger" title="Xóa toàn bộ lịch sử phân tích món ăn">🗑️ Xóa hết</button>
@@ -340,9 +388,50 @@
       </div>
     </div>
 
+    <!-- Substitutions & Shopping List Drawer (Phase 3) -->
+    <div id="substitutions-drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <h3>🛒 Đi Chợ & Thay Thế</h3>
+          <span class="history-subtitle">Tối ưu calo & công thức lành mạnh</span>
+        </div>
+        <button id="btn-close-substitutions-drawer" class="icon-btn">✕</button>
+      </div>
+      <div class="drawer-content">
+        <!-- Safe substitutions chosen against the user's profile -->
+        <div class="drawer-section agent-section">
+          <h4 class="sub-drawer-title">🛡️ Thay Thế An Toàn Theo Hồ Sơ</h4>
+          <p class="dietary-note">Nguyên liệu thay thế đã được kiểm tra với dị ứng, bệnh lý và kiêng khem của bạn.</p>
+          <button id="btn-run-agent" class="btn btn-primary btn-sm">🔎 Tìm nguyên liệu thay thế</button>
+          <div id="agent-result" class="agent-result"></div>
+        </div>
+
+        <!-- Substitutions Section -->
+        <div class="drawer-section" style="margin-top: 14px;">
+          <h4 class="sub-drawer-title">💡 Gợi Ý Lành Mạnh Chung</h4>
+          <div id="substitutions-list" class="substitutions-list-box">
+            <div class="history-loading">⏳ Đang phân tích gợi ý thay thế...</div>
+          </div>
+        </div>
+
+        <!-- Shopping List Section -->
+        <div class="drawer-section" style="margin-top: 14px;">
+          <div class="shopping-header-row">
+            <h4 class="sub-drawer-title">📋 Danh Sách Đi Chợ Theo Khẩu Phần</h4>
+            <button id="btn-copy-shopping" class="text-btn-xs" title="Sao chép toàn bộ danh sách đi chợ vào Clipboard">📋 Sao chép</button>
+          </div>
+          <div id="shopping-list-items" class="shopping-list-box">
+            <div class="history-empty">Chưa có công thức nào được nạp.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
   </div>
 
+  <script src="../shared/dietary_rules.js"></script>
+  <script src="../shared/shopping_quantity.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

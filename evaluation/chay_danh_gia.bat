@@ -1,5 +1,6 @@
 @echo off
-rem Chay lai toan bo danh gia. Dung Python cua backend (da cai requirements).
+rem Danh gia extension bang mot lenh.
+rem Can Python da cai: pip install -r evaluation/requirements-eval.txt, roi: playwright install chromium
 rem Tuy chon them: --skip-live  --skip-tests  --fetch  --strict
 cd /d "%~dp0.."
 if exist backend\.venv\Scripts\python.exe (

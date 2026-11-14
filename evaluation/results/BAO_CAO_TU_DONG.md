@@ -1,6 +1,6 @@
-# Báo cáo đánh giá tự động
+# Báo cáo đánh giá extension (tự động)
 
-Chạy lúc 2026-11-14T18:57:12. Tạo bởi `evaluation/run_all.py`.
+Chạy lúc 2026-11-14T20:23:32. Tạo bởi `evaluation/run_all.py`.
 
 | Tiêu chí | Mục tiêu | Kết quả | Đánh giá |
 |---|---|---|---|
@@ -21,10 +21,8 @@ extract_success_pct          100.0
 name_ok_pct                  96.6
 servings_ok_pct              96.4
 widget_injected_pct          100.0
-kcal_pages_with_reference    0
-kcal_within_20pct            0
 scan_p50_s                   0.006
-scan_p95_s                   0.175
+scan_p95_s                   0.217
 ```
 
 Không tự đo được: test thủ công trong Chrome (`extension/tests/TEST_CASES.md`) và thời gian ghi nhật ký với người thật (`evaluation/user_timing/`).

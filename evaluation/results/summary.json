@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-14T18:57:12",
+  "run_at": "2026-11-14T20:23:32",
   "steps": {
     "eval_live": {
       "ok": true
@@ -22,15 +22,8 @@
     "name_ok_pct": 96.6,
     "servings_ok_pct": 96.4,
     "widget_injected_pct": 100.0,
-    "ingredient_recognition_pct": null,
-    "kcal_pages_with_reference": 0,
-    "kcal_mape_pct": null,
-    "kcal_median_error_pct": null,
-    "kcal_within_20pct": 0,
     "scan_p50_s": 0.006,
-    "scan_p95_s": 0.175,
-    "analyze_p50_s": null,
-    "analyze_p95_s": null
+    "scan_p95_s": 0.217
   },
   "verdicts": {
     "extension_tests": "đạt",

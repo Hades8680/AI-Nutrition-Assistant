@@ -1,20 +1,20 @@
-"""Đánh giá trên TRANG THẬT, bằng extension thật.
+"""Đánh giá EXTENSION trên TRANG THẬT.
 
-Khác với eval_analysis.py (đưa HTML đã lưu thẳng vào backend), script này:
+Script này:
   1. Mở Chromium có nạp extension (thư mục ../extension) bằng --load-extension.
   2. Truy cập từng URL thật trong data/reference.json trên Internet.
   3. Bảo content script của extension tự quét trang (message EXTRACT_RECIPES, giống
-     lúc bấm nút trên popup) -> đo tên món, số khẩu phần, số dòng nguyên liệu,
-     thời gian quét, widget nổi có được chèn vào trang không.
-  4. Đưa đúng payload mà extension bóc được vào POST /api/recipes/analyze (backend
-     chạy trong tiến trình, DB tạm, Macros giả lập, không dùng LLM) -> sai số calo
-     so với số trang công bố, thời gian phân tích.
+     lúc bấm nút trên popup) và đo: có nhận ra công thức không, tên món, số khẩu
+     phần, số dòng nguyên liệu, widget nổi có được chèn vào trang không, thời gian quét.
+  4. So kết quả với "đáp án" lấy từ Schema.org của chính trang (data/reference.json).
 
-Chỉ số: tỷ lệ tải được trang, tỷ lệ extension nhận ra công thức, tỷ lệ bóc đủ
-nguyên liệu (>= 90% so với đáp án), tên đúng, khẩu phần đúng, nhận diện nguyên liệu,
-MAPE / trung vị / % món sai <= 20%, thời gian quét, thời gian phân tích.
+Không dùng backend, không gọi AI.
 
-Cần: pip install -r backend/requirements.txt playwright==1.53.0
+Chỉ số: tỷ lệ tải được trang, tỷ lệ extension nhận ra công thức, tỷ lệ bóc đủ nguyên
+liệu (tổng >= 90% so với đáp án, có tên), tên đúng, khẩu phần đúng, widget được chèn,
+thời gian quét p50 / p95.
+
+Cần: pip install -r evaluation/requirements-eval.txt
       playwright install chromium     (chỉ cần lần đầu)
 Chạy: python evaluation/eval_live.py [--ids bbc-01,toh-01] [--headed] [--delay 2]
 Kết quả: evaluation/results/live_extension.csv và live_extension.json
@@ -24,7 +24,6 @@ import argparse
 import csv
 import json
 import re
-import statistics
 import sys
 import tempfile
 import time
@@ -34,7 +33,6 @@ HERE = Path(__file__).resolve().parent
 EXT = HERE.parent / "extension"
 DATA = HERE / "data"
 RESULTS = HERE / "results"
-sys.path.insert(0, str(HERE))
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36")
@@ -54,6 +52,15 @@ async (url) => {
   });
 }
 """
+
+
+def percentile(values, p):
+    if not values:
+        return None
+    s = sorted(values)
+    k = (len(s) - 1) * p / 100
+    lo, hi = int(k), min(int(k) + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (k - lo)
 
 
 def norm(s):
@@ -107,13 +114,9 @@ def main():
     ap.add_argument("--headed", action="store_true", help="hiện cửa sổ trình duyệt")
     ap.add_argument("--delay", type=float, default=2.0, help="nghỉ giữa các trang (giây), tránh bị chặn")
     ap.add_argument("--wait", type=float, default=2.5, help="đợi content script sau khi tải (giây)")
-    ap.add_argument("--extract-only", action="store_true",
-                    help="chỉ đánh giá extension (nhận ra công thức, tên, khẩu phần, nguyên liệu, widget, "
-                         "thời gian quét); không gọi backend nên không có chỉ số calo")
     args = ap.parse_args()
 
     from playwright.sync_api import sync_playwright
-    import eval_analysis as ea
 
     refs = json.loads((DATA / "reference.json").read_text(encoding="utf-8"))
     if args.ids:
@@ -138,9 +141,8 @@ def main():
             time.sleep(args.delay)
         ctx.close()
 
-    # Giai đoạn 2: đưa payload extension bóc được vào backend
-    client, headers = (None, None) if args.extract_only else ea.setup_app("deterministic")
-    rows, lat = [], []
+    # Giai đoạn 2: chấm kết quả quét so với đáp án
+    rows = []
     for ref in refs:
         info, res = scans[ref["id"]]
         row = {"id": ref["id"], "lang": ref["lang"], "url": ref["url"], **info}
@@ -171,30 +173,10 @@ def main():
             "extract_ok": all(r.get("name") for r in recipes) and (exp is None or total >= 0.9 * exp),
             "extract_source": data.get("source"),
         })
-        if args.extract_only:
-            rows.append(row)
-            continue
-        t0 = time.perf_counter()
-        r = client.post("/api/recipes/analyze", json={**data, "selected_serving": 1.0}, headers=headers)
-        row["analyze_s"] = round(time.perf_counter() - t0, 3)
-        lat.append(row["analyze_s"])
-        row["analyze_status"] = r.status_code
-        if r.status_code == 200:
-            b = r.json()
-            ings = b["nutrition"]["ingredients_detail"]
-            row["ingredients_recognised"] = sum(1 for i in ings if (i.get("calories") or 0) > 0)
-            row["ingredients_found"] = len(ings)
-            row["kcal_per_serving"] = b["nutrition"]["per_serving"]["calories"]
-            row["ref_kcal"] = ref.get("ref_calories")
-            if ref.get("ref_calories"):
-                row["kcal_error_pct"] = round(abs(row["kcal_per_serving"] - ref["ref_calories"]) / ref["ref_calories"] * 100, 1)
         rows.append(row)
 
     n = len(rows)
-    errs = [r["kcal_error_pct"] for r in rows if "kcal_error_pct" in r]
     scan_t = [r["scan_s"] for r in rows if r.get("scan_s") is not None and r.get("extension_detected")]
-    found = sum(r.get("ingredients_found", 0) for r in rows)
-    rec = sum(r.get("ingredients_recognised", 0) for r in rows)
     sv = [r["servings_ok"] for r in rows if r.get("servings_ok") is not None]
     pct = lambda a, b: round(100 * a / b, 1) if b else None
     summary = {
@@ -208,15 +190,8 @@ def main():
         "name_ok_pct": pct(sum(1 for r in rows if r.get("name_ok")), sum(1 for r in rows if "name_ok" in r)),
         "servings_ok_pct": pct(sum(sv), len(sv)),
         "widget_injected_pct": pct(sum(1 for r in rows if r.get("widget_injected")), sum(1 for r in rows if r["extension_detected"])),
-        "ingredient_recognition_pct": pct(rec, found),
-        "kcal_pages_with_reference": len(errs),
-        "kcal_mape_pct": round(statistics.mean(errs), 1) if errs else None,
-        "kcal_median_error_pct": round(statistics.median(errs), 1) if errs else None,
-        "kcal_within_20pct": sum(1 for e in errs if e <= 20),
-        "scan_p50_s": round(ea.percentile(scan_t, 50), 3) if scan_t else None,
-        "scan_p95_s": round(ea.percentile(scan_t, 95), 3) if scan_t else None,
-        "analyze_p50_s": round(ea.percentile(lat, 50), 3) if lat else None,
-        "analyze_p95_s": round(ea.percentile(lat, 95), 3) if lat else None,
+        "scan_p50_s": round(percentile(scan_t, 50), 3) if scan_t else None,
+        "scan_p95_s": round(percentile(scan_t, 95), 3) if scan_t else None,
     }
     RESULTS.mkdir(exist_ok=True)
     fields = list(dict.fromkeys(k for r in rows for k in r))

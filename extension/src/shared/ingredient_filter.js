@@ -20,8 +20,13 @@
     return new RegExp(START + "(?:" + list + ")" + END, "iu");
   }
 
-  var UNITS = "g|gr|gram|gam|kg|kilogram|ml|l|lit|lít|muỗng|thìa|tbsp|tsp|tép|củ|trái|quả|lát|miếng|bát|chén|con|cây|nhánh|gói|hộp|lon|bó|lạng|kí";
-  var QUANTITY = "\\d+(?:[.,]\\d+)?|một|hai|ba|vài|nửa|ít|chút";
+  // Vietnamese units first, then English ones (BBC, Taste of Home, Love & Lemons, Simply Recipes ...).
+  // Before the English ones were added, every line of an English recipe was dropped when the page
+  // had no JSON-LD, so the extension found no recipe at all.
+  var UNITS = "g|gr|gram|gam|kg|kilogram|ml|l|lit|lít|muỗng|thìa|tbsp|tsp|tép|củ|trái|quả|lát|miếng|bát|chén|con|cây|nhánh|gói|hộp|lon|bó|lạng|kí|" +
+    "cups?|oz|ounces?|lbs?|pounds?|tablespoons?|teaspoons?|cloves?|cans?|pinch|pinches|dash|slices?|sticks?|sprigs?|bunch|bunches|packages?|quarts?|pints?|gallons?|heads?|stalks?|handfuls?";
+  // Amounts: "2", "1.5", "1/2", "1 1/2", "1-3/4" (mixed number), "½", "1½", "2-3"; then Vietnamese words.
+  var QUANTITY = "\\d+\\s*[-–]\\s*\\d+\\/\\d+|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛⅜⅝⅞]|\\d+\\s*[-–]\\s*\\d+|\\d+(?:[.,]\\d+)?|một|hai|ba|vài|nửa|ít|chút";
   var UNIT_PATTERN = new RegExp(START + "(?:" + QUANTITY + ")\\s*(?:" + UNITS + ")" + END, "iu");
 
   // "Kẹo đắng: 1 ít", "Muối: vừa đủ". Only at the END of the line, so prose such as
@@ -52,7 +57,7 @@
   // A food word list can never be complete, and a line it misses is never checked
   // for allergens, so the shape alone is enough when the line is this short.
   var AMOUNT = "(?:" + QUANTITY + ")\\s*(?:" + UNITS + ")" + END;
-  var AMOUNT_FIRST = new RegExp("^\\s*(?:[-+•*]\\s*)?" + AMOUNT, "iu");
+  var AMOUNT_FIRST = new RegExp("^\\s*(?:[-+•*▢☐□◻]\\s*)?" + AMOUNT, "iu");
   var NAME_COLON_AMOUNT = new RegExp("^[^:]{1,40}:\\s*(?:\\d+\\s*-\\s*)?" + AMOUNT + "\\s*[.;,]?\\s*$", "iu");
   var MAX_SHAPE_WORDS = 8;
 

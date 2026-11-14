@@ -6,7 +6,7 @@ Phạm vi: chỉ đánh giá extension (backend và độ chính xác calo khôn
 
 | # | Nhóm | Tiêu chí | Mục tiêu | Kết quả | Đánh giá |
 |---|---|---|---|---|---|
-| 1 | Đúng chức năng | Unit test extension (`node --test`) | 100% đạt | **143/143** (~0,4 s) | Đạt |
+| 1 | Đúng chức năng | Unit test extension (`node --test`) | 100% đạt | **146/146** (~0,4 s) | Đạt |
 | 2 | Đúng chức năng | Test thủ công trên Chrome (196 case gốc + 33 case mới) | 0 lỗi | **195 đạt, 0 lỗi**, 1 case kiểm chưa hết (EXT-NF-01); đã sửa 3 lỗi tìm ra ngày 10/11 | Đạt (còn 1 case) |
 | 3 | Trang thật | Trang tải được (29 URL) | — | **29/29 (100%)** | Tốt |
 | 4 | Trang thật | Extension nhận ra công thức | ≥ 85% | **29/29 (100%)** | Đạt |
@@ -18,7 +18,7 @@ Phạm vi: chỉ đánh giá extension (backend và độ chính xác calo khôn
 | 10 | Đúng chức năng | Độ phủ của unit test (chỉ 11 module trong `src/shared`, không gồm `content_script.js`, `popup.js`) | — | **dòng 95,1% · nhánh 88,4% · hàm 84,2%** | Tốt |
 | 11 | Tin cậy | Ổn định: quét 3 lần liên tiếp phải cho cùng tên, khẩu phần, nguyên liệu | 100% | **29/29 (100%)** | Đạt |
 | 12 | Tin cậy | Lỗi JavaScript phát sinh từ extension trên 29 trang | 0 | **0 lỗi** | Đạt |
-| 13 | Độ bền | Nhận ra và bóc đủ khi **gỡ Schema.org** khỏi trang (buộc đọc từ DOM) | — | **22/29 (75,9%)**: BBC 16/16, Cookpad 5/5, Điện Máy Xanh 1/1; **Taste of Home 0/3, Simply Recipes 0/1, Love & Lemons 0/3** | Chưa tốt |
+| 13 | Độ bền | Nhận ra và bóc đủ khi **gỡ Schema.org** khỏi trang (buộc đọc từ DOM) | ≥ 85% | **29/29 (100%)** sau khi sửa (trước khi sửa 22/29: Taste of Home 0/3, Simply Recipes 0/1, Love & Lemons 0/3 hỏng) | Đạt |
 | 14 | Hiệu quả | Thời gian ghi 1 món vào nhật ký (extension so với nhập tay) | Nhanh hơn rõ rệt | **Chưa đo** — cần người thử | Chưa có số |
 
 Lưu ý hai chỉ số 96%: `reference.json` ghi nhầm khẩu phần của toh-01 là 2 (đúng là 16, extension đọc đúng), và tên món của dmx-01 (trang "2 cách làm sa tế ớt") sau khi tách thành 2 món không khớp tiêu đề dài của trang. Cả hai là lỗi của đáp án chứ không phải của extension.
@@ -34,9 +34,11 @@ Lưu ý hai chỉ số 96%: `reference.json` ghi nhầm khẩu phần của toh-
 1. **Khẩu phần bị đọc sai (đã sửa 11/11):** trang Taste of Home ghi "2 potpies (8 servings each)", content script lấy số đầu tiên → 2 khẩu phần thay vì 16. Đã sửa bằng `extension/src/shared/yield_parser.js` kèm 4 unit test. Chạy lại trên trang thật: toh-01 đọc đúng 16 khẩu phần.
 2. **Bộ đo coi 1 trang = 1 công thức (đã sửa 14/11):** extension thêm cơ chế tách trang nhiều món (`multi_recipe.js`). Trang dmx-01 ("2 cách làm sa tế ớt") được tách đúng thành 2 món (6 + 14 = 20 nguyên liệu) trong khi Schema.org gộp thành 1 món 20 nguyên liệu. `eval_live.py` đã được sửa để so tổng nguyên liệu của các món tách ra với đáp án.
 
+3. **Không đọc được trang khi thiếu Schema.org (đã sửa 14/11):** khi gỡ JSON-LD khỏi DOM, extension chỉ nhận ra 22/29 trang. Nguyên nhân thứ nhất: bộ lọc `isLikelyIngredient` chỉ biết đơn vị tiếng Việt, nên "2 cups diced peeled potatoes" bị loại (Taste of Home). Nguyên nhân thứ hai: chưa có bộ chọn cho plugin công thức WP Recipe Maker (Love & Lemons) và Mediavine (Simply Recipes). Đã thêm đơn vị và phân số tiếng Anh vào `ingredient_filter.js` (kèm `ingredient_filter_english.test.js`, 3 test), thêm bộ chọn `li.wprm-recipe-ingredient` và `.mm-recipes-structured-ingredients__list-item` và bỏ ký tự ô tick (▢) trong `content_script.js`. Chạy lại: 7 trang đọc đúng số nguyên liệu (14/14, 16/16, 12/12, 8/8, 9/9, 11/11, 19/19).
+
 ## 4. Hạn chế cần nêu
 
-- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên các chỉ số 4–5 không độc lập hoàn toàn. Chỉ số 13 bù lại bằng cách gỡ Schema.org khỏi trang rồi đo lại, và cho thấy nhánh đọc DOM **không đọc được** các trang Taste of Home, Simply Recipes, Love & Lemons (7/29 trang). Nếu gặp trang cùng kiểu mà không có Schema.org thì extension sẽ không nhận ra công thức. Đây là điểm yếu chưa sửa.
+- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên các chỉ số 4–5 không độc lập hoàn toàn. Chỉ số 13 bù lại bằng cách gỡ Schema.org khỏi DOM rồi đo lại. Lần đo đầu cho thấy nhánh đọc DOM không đọc được 7/29 trang (Taste of Home, Simply Recipes, Love & Lemons); đã sửa ngày 14/11 (xem mục 3) nên hiện 29/29. Lưu ý 29 trang này chỉ thuộc 6 nguồn; trang ở nguồn khác không có Schema.org vẫn có thể không đọc được.
 - Độ phủ test (chỉ số 10) chỉ tính các module trong `src/shared`; `content_script.js` và `popup.js` (phần lớn code) không nằm trong số đo.
 - Chưa có số tham chiếu cho món Việt.
 - Test thủ công trên trang công thức thật mới kiểm bbcgoodfood.com (EXT-NF-01).
@@ -51,7 +53,7 @@ Chạy từ thư mục `AI-Nutrition-Assistant/`. Cài một lần: `pip install
 
 | Số liệu | Script / lệnh | Đầu ra |
 |---|---|---|
-| Mục 1 dòng 1 (143 test extension) | `cd extension && node --test tests/*.test.js` | màn hình |
+| Mục 1 dòng 1 (146 test extension) | `cd extension && node --test tests/*.test.js` | màn hình |
 | Mục 1 dòng 2 (test thủ công Chrome) | kịch bản CDP của lần chạy 10/11 (không có trong repo), danh sách case `extension/tests/TEST_CASES.md` | `extension/tests/TEST_RESULTS.md` |
 | "Đáp án" | `python evaluation/fetch_pages.py` (đọc `data/recipe_urls.json`) | `data/pages/`, `data/reference.json` |
 | Mục 1 dòng 3–9 (trang thật + extension thật) | `python evaluation/eval_live.py` (thêm `--ids`, `--headed`, `--delay`) | `results/live_extension.csv/json` |

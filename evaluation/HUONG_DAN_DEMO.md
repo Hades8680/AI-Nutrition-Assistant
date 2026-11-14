@@ -10,7 +10,7 @@ loaded" nghĩa là thiếu `.\` hoặc đang đứng sai thư mục.
 
 | Loại | File | Đo gì |
 |---|---|---|
-| Test đơn vị extension | `extension/tests/*.test.js` (143 test) | Logic từng module chạy đúng |
+| Test đơn vị extension | `extension/tests/*.test.js` (146 test) | Logic từng module chạy đúng |
 | Đo trên trang thật | `evaluation/eval_live.py` | Extension thật mở 29 trang công thức thật: có nhận ra công thức, bóc đủ nguyên liệu, tên, khẩu phần, widget, thời gian quét |
 | Chạy tất cả + báo cáo | `evaluation/run_all.py` (hoặc `chay_danh_gia.bat`) | Gộp hai phần trên, so với mục tiêu |
 | Dữ liệu vào | `evaluation/data/recipe_urls.json` (29 URL), `reference.json` (đáp án từ Schema.org của trang) | |
@@ -31,7 +31,7 @@ evaluation\chay_danh_gia.bat
 ```
 
 Đợi đến dòng "Press any key". Mở `evaluation\results\BAO_CAO_TU_DONG.md` để cho thầy xem bảng tổng hợp.
-Không có mạng: thêm `--skip-live` (chỉ chạy 143 test đơn vị).
+Không có mạng: thêm `--skip-live` (chỉ chạy 146 test đơn vị).
 
 ## 4. Kết quả đã có sẵn (nếu thầy không muốn đợi)
 
@@ -43,7 +43,7 @@ Không có mạng: thêm `--skip-live` (chỉ chạy 143 test đơn vị).
 
 | Chỉ số | Mục tiêu | Kết quả |
 |---|---|---|
-| Test extension | 100% | 143/143 |
+| Test extension | 100% | 146/146 |
 | Nhận ra công thức trên 29 trang thật | ≥ 85% | 29/29 (100%) |
 | Bóc đủ tên + nguyên liệu | ≥ 85% | 29/29 (100%) |
 | Tên món đúng / khẩu phần đúng | — | 96,6% / 96,4% |
@@ -52,11 +52,11 @@ Không có mạng: thêm `--skip-live` (chỉ chạy 143 test đơn vị).
 | Độ phủ unit test (dòng / nhánh / hàm) | — | 95,1% / 88,4% / 84,2% |
 | Ổn định (3 lần quét giống nhau) | 100% | 29/29 |
 | Lỗi JavaScript của extension | 0 | 0 |
-| Đọc được khi gỡ Schema.org (buộc đọc DOM) | — | 22/29 (75,9%), hỏng trên Taste of Home, Simply Recipes, Love & Lemons |
+| Đọc được khi gỡ Schema.org (buộc đọc DOM) | ≥ 85% | 29/29 (lần đo đầu 22/29, đã sửa) |
 
 ## 6. Thầy có thể hỏi
 
 - **"Đáp án lấy ở đâu?"** Từ dữ liệu Schema.org của chính trang. Hạn chế: extension cũng đọc Schema.org ở nhánh `json-ld`, nên chỉ số này không chứng minh đọc được trang không có cấu trúc (đã ghi trong báo cáo).
 - **"Đã tìm ra lỗi gì nhờ đo trên trang thật?"** Món Taste of Home "2 potpies (8 servings each)" bị đọc thành 2 khẩu phần (đúng là 16); đã sửa (`yield_parser.js`) và có test.
-- **"Còn gì chưa đo?"** Test thủ công trong Chrome (196 case, `extension/tests/TEST_RESULTS.md`), thời gian ghi nhật ký với người thật. Điểm yếu đã biết: khi gỡ Schema.org, extension chỉ đọc được 22/29 trang (hỏng trên Taste of Home, Simply Recipes, Love & Lemons), chưa sửa.
+- **"Còn gì chưa đo?"** Test thủ công trong Chrome (196 case, `extension/tests/TEST_RESULTS.md`), thời gian ghi nhật ký với người thật. Lỗi đã tìm ra và sửa nhờ gỡ Schema.org: extension từng chỉ đọc được 22/29 trang (Taste of Home, Simply Recipes, Love & Lemons) vì bộ lọc chỉ biết đơn vị tiếng Việt; nay đọc được 29/29, nhưng mới thử trên 6 nguồn.
 - **Lỗi "No module named playwright":** chạy `backend\.venv\Scripts\python.exe -m pip install -r evaluation\requirements-eval.txt` rồi `... -m playwright install chromium`.

@@ -1,16 +1,16 @@
 {
-  "run_at": "2026-11-14T20:33:32",
+  "run_at": "2026-11-14T20:58:53",
   "steps": {
     "eval_live": {
       "ok": true
     }
   },
   "extension_tests": {
-    "passed": 143,
+    "passed": 146,
     "failed": 0,
-    "total": 143,
+    "total": 146,
     "ok": true,
-    "coverage_line_pct": 95.13,
+    "coverage_line_pct": 95.14,
     "coverage_branch_pct": 88.4,
     "coverage_funcs_pct": 84.21
   },
@@ -28,16 +28,17 @@
     "stable_pct": 100.0,
     "extension_error_pages": 0,
     "extension_errors_total": 0,
-    "dom_only_detected_pct": 75.9,
-    "dom_only_extract_success_pct": 75.9,
-    "scan_p50_s": 0.006,
-    "scan_p95_s": 0.274
+    "dom_only_detected_pct": 100.0,
+    "dom_only_extract_success_pct": 100.0,
+    "scan_p50_s": 0.005,
+    "scan_p95_s": 0.141
   },
   "verdicts": {
     "extension_tests": "đạt",
     "extension_detected_pct": "đạt",
     "extract_success_pct": "đạt",
     "stable_pct": "đạt",
-    "extension_errors_total": "đạt"
+    "extension_errors_total": "đạt",
+    "dom_only_extract_success_pct": "đạt"
   }
 }

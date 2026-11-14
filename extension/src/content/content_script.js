@@ -229,6 +229,10 @@ function extractSingleRecipeFromDom() {
 
   // Class based selectors
   const specificSelectors = [
+    // Recipe plugins used by many English sites: WP Recipe Maker (Love & Lemons ...) and
+    // Mediavine "structured ingredients" (Simply Recipes ...).
+    'li.wprm-recipe-ingredient',
+    '.mm-recipes-structured-ingredients__list-item',
     '.recipe-ingredients li',
     '.ingredients-list li',
     '.ingredient-item',
@@ -248,7 +252,8 @@ function extractSingleRecipeFromDom() {
     if (els.length >= 2) {
       const candidateList = [];
       els.forEach(el => {
-        const text = el.innerText?.trim()?.replace(/\s+/g, ' ');
+        // Recipe plugins put a tick box glyph (▢) in front of each line.
+        const text = el.innerText?.replace(/^[\s▢☐□◻]+/u, '')?.trim()?.replace(/\s+/g, ' ');
         if (text && text.length >= 2 && text.length <= 200 && !text.includes('\n\n')) {
           candidateList.push(text);
         }

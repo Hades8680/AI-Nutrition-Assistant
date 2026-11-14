@@ -7,7 +7,7 @@ Script này:
      lúc bấm nút trên popup) và đo: có nhận ra công thức không, tên món, số khẩu
      phần, số dòng nguyên liệu, widget nổi có được chèn vào trang không, thời gian quét.
   4. So kết quả với "đáp án" lấy từ Schema.org của chính trang (data/reference.json).
-  5. Lượt thứ hai: gỡ toàn bộ Schema.org (JSON-LD) khỏi trang trước khi extension quét, để
+  5. Lượt thứ hai: gỡ toàn bộ Schema.org (JSON-LD) khỏi DOM trước khi extension quét, để
      đo nhánh đọc thẳng DOM, độc lập với "đáp án".
 
 Không dùng backend, không gọi AI.
@@ -75,18 +75,16 @@ def name_matches(got, ref):
     return bool(a and b and (a in b or b in a or len(set(a.split()) & set(b.split())) >= max(1, len(b.split()) // 2)))
 
 
-LD_JSON = re.compile(r"<script[^>]*application/ld\+json[^>]*>.*?</script>", re.S | re.I)
-
-
-def strip_ld_json(route):
-    """Gỡ Schema.org khỏi tài liệu HTML trước khi trang nạp (chỉ dùng cho lượt DOM-only)."""
-    if route.request.resource_type != "document":
-        return route.continue_()
-    try:
-        resp = route.fetch()
-        route.fulfill(response=resp, body=LD_JSON.sub("", resp.text()))
-    except Exception:
-        route.continue_()
+# Gỡ Schema.org ngay trong trình duyệt (không can thiệp vào mạng: một số trang như Simply Recipes
+# trả về trang chặn bot khi HTML bị tải lại ngoài trình duyệt). Chạy trước script của trang và gỡ
+# lại mỗi khi có thẻ JSON-LD mới xuất hiện, nên extension buộc phải đọc từ DOM.
+STRIP_LD_JS = """
+(() => {
+  const strip = () => document.querySelectorAll('script[type="application/ld+json"]').forEach(s => s.remove());
+  strip();
+  new MutationObserver(strip).observe(document, {childList: true, subtree: true});
+})();
+"""
 
 
 def scan_live(ctx, sw, ref, wait_s):
@@ -170,14 +168,13 @@ def main():
                   f"{info.get('error', '')[:60]}")
             time.sleep(args.delay)
         # Lượt 2: gỡ Schema.org, extension buộc phải đọc từ DOM
-        ctx.route("**/*", strip_ld_json)
+        ctx.add_init_script(STRIP_LD_JS)  # áp dụng cho các trang mở từ đây về sau
         dom_scans = {}
         for ref in refs:
             info, res = scan_live(ctx, sw, ref, args.wait)
             dom_scans[ref["id"]] = (info, res)
             print(f"{ref['id']:8} [không Schema.org] recipes={(res or {}).get('count')}")
             time.sleep(args.delay)
-        ctx.unroute("**/*", strip_ld_json)
         ctx.close()
 
     # Giai đoạn 2: chấm kết quả quét so với đáp án

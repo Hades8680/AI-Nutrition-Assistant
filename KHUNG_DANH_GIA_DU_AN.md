@@ -12,7 +12,7 @@ Phạm vi: chỉ đo extension. Backend và độ chính xác calo không nằm 
 
 | # | Tiêu chí | Cách đo | Mục tiêu | Kết quả |
 |---|---|---|---|---|
-| 1 | Kiểm thử extension (unit) | `node --test tests/*.test.js` | 100% đạt | **143/143** ✅ |
+| 1 | Kiểm thử extension (unit) | `node --test tests/*.test.js` | 100% đạt | **146/146** ✅ |
 | 2 | Kiểm thử chức năng thủ công | Chạy theo `extension/tests/TEST_CASES.md` | 0 lỗi | **195 đạt / 0 lỗi** (lần chạy 10/11 trên Chrome thật, đã sửa 3 lỗi tìm ra; 1 case EXT-NF-01 kiểm chưa hết) ✅ |
 | 3 | Trang thật tải được | `evaluation/eval_live.py`: Chromium có nạp extension mở 29 URL thật | — | **29/29 (100%)** |
 | 4 | Extension nhận ra công thức | content script quét 29 trang thật (BBC Good Food, Taste of Home, Simply Recipes, Love & Lemons, Cookpad VN, Điện Máy Xanh) | ≥ 85% | **29/29 (100%)** ✅ |
@@ -23,7 +23,7 @@ Phạm vi: chỉ đo extension. Backend và độ chính xác calo không nằm 
 | 9 | Độ phủ unit test | `node --test --experimental-test-coverage` (11 module trong `src/shared`) | — | **dòng 95,1% · nhánh 88,4% · hàm 84,2%** |
 | 10 | Ổn định | Quét 3 lần liên tiếp phải cho cùng kết quả | 100% | **29/29 (100%)** ✅ |
 | 11 | Lỗi JavaScript của extension | Bắt lỗi console phát sinh từ extension trên 29 trang | 0 | **0 lỗi** ✅ |
-| 12 | Độ bền khi trang không có Schema.org | Gỡ JSON-LD khỏi trang rồi quét (buộc đọc từ DOM) | — | **22/29 (75,9%)**; hỏng trên Taste of Home 0/3, Simply Recipes 0/1, Love & Lemons 0/3 ⚠️ |
+| 12 | Độ bền khi trang không có Schema.org | Gỡ JSON-LD khỏi trang rồi quét (buộc đọc từ DOM) | ≥ 85% | **29/29 (100%)** ✅ (lần đo đầu 22/29: hỏng trên Taste of Home, Simply Recipes, Love & Lemons; đã sửa 14/11) |
 | 13 | Thời gian ghi 1 món vào nhật ký ăn uống | Bấm giờ: nhập tay vào Macros Calculator vs dùng extension | Nhanh hơn rõ rệt | Chưa đo, cần người thử (đã có mẫu ở `evaluation/user_timing/`) |
 
 > Chạy bằng `python evaluation/run_all.py`. Chi tiết từng trang: `evaluation/results/live_extension.csv`. Báo cáo số liệu và bảng script: `BAO_CAO_TIEU_CHI_DANH_GIA.md`.
@@ -61,7 +61,7 @@ Hai chỉ số 96% ở dòng 6 không phải do extension sai: `reference.json` 
 
 ## 3. Hạn chế và hướng phát triển
 
-- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên chỉ số bóc nguyên liệu không độc lập hoàn toàn. Khi gỡ Schema.org, extension chỉ đọc được 22/29 trang: nhánh đọc DOM chưa hỗ trợ các trang Taste of Home, Simply Recipes, Love & Lemons. Cần bổ sung bộ chọn (selector) cho các kiểu trang này.
+- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên chỉ số bóc nguyên liệu không độc lập hoàn toàn. Khi gỡ Schema.org, extension đọc được 29/29 trang đo (sau khi sửa bộ lọc tiếng Anh và thêm bộ chọn cho 2 plugin công thức), nhưng chỉ có 6 nguồn được thử; trang thuộc nguồn khác không có Schema.org vẫn có thể không đọc được.
 - Chưa có số tham chiếu cho món Việt (phần lớn trang có đáp án là món Âu).
 - Test thủ công trên trang công thức thật mới kiểm bbcgoodfood.com (EXT-NF-01); `eval_live.py` đã bù 29 URL.
 - Extension đang cố định địa chỉ `localhost:8000`, chưa triển khai lên server.

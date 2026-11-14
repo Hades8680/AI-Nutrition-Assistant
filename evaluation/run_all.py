@@ -46,6 +46,7 @@ TARGETS = [
     ("extract_success_pct", "Bóc đủ tên + nguyên liệu trên trang thật (%)", ">=", 85),
     ("stable_pct", "Ổn định: 3 lần quét cho cùng kết quả (%)", ">=", 100),
     ("extension_errors_total", "Lỗi JavaScript phát sinh từ extension (số lỗi)", "<=", 0),
+    ("dom_only_extract_success_pct", "Bóc đủ nguyên liệu khi gỡ Schema.org, chỉ đọc DOM (%)", ">=", 85),
 ]
 
 
@@ -117,6 +118,7 @@ def main():
         "extract_success_pct": live.get("extract_success_pct"),
         "stable_pct": live.get("stable_pct"),
         "extension_errors_total": live.get("extension_errors_total"),
+        "dom_only_extract_success_pct": live.get("dom_only_extract_success_pct"),
     }
     rows, failed = [], False
     for key, label, kind, thr in TARGETS:

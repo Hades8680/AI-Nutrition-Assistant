@@ -10,8 +10,8 @@ Phần đánh giá gồm 2 phần:
 
 | # | Tiêu chí | Cách đo | Mục tiêu | Kết quả |
 |---|---|---|---|---|
-| 1 | Kiểm thử backend | `pytest tests/` | 100% đạt | **380/380** ✅ |
-| 2 | Kiểm thử extension (unit) | `node --test tests/*.test.js` | 100% đạt | **133/133** ✅ |
+| 1 | Kiểm thử backend | `pytest tests/` | 100% đạt | **405/405** ✅ |
+| 2 | Kiểm thử extension (unit) | `node --test tests/*.test.js` | 100% đạt | **143/143** ✅ |
 | 3 | Kiểm thử chức năng thủ công | Chạy theo `extension/tests/TEST_CASES.md` | 0 lỗi | **195 đạt / 0 lỗi** (lần chạy 10/11 trên Chrome thật, đã sửa 3 lỗi tìm ra; 1 case EXT-NF-01 kiểm chưa hết) ✅ |
 | 4 | Độ chính xác calo | So calo/khẩu phần với số do trang công bố, trên 20 công thức BBC Good Food / Taste of Home / Simply Recipes; sai số trung bình (MAPE) | ≤ 15% | **MAPE 21,4%**, trung vị 13,1%, 13/20 món sai ≤ 20% ⚠️ (gần đạt) |
 | 5 | Tỷ lệ bóc công thức thành công | 29 trang thật (BBC, Taste of Home, Simply Recipes, Love & Lemons, Cookpad VN, Điện Máy Xanh) | ≥ 85% | **29/29 (100%)** bóc đủ tên + nguyên liệu ✅<br>Tra được dinh dưỡng: **98,2%** nguyên liệu |

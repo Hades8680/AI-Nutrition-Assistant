@@ -6,8 +6,8 @@ Ngày đo: 11/11/2026. Các số dưới đây được **chạy lại trong ng�
 
 | # | Nhóm | Tiêu chí | Mục tiêu | Kết quả | Đánh giá |
 |---|---|---|---|---|---|
-| 1 | Đúng chức năng | Test backend (`pytest`) | 100% đạt | **380/380** (39,9 s) | Đạt |
-| 2 | Đúng chức năng | Unit test extension (`node --test`) | 100% đạt | **133/133** (0,4 s) | Đạt |
+| 1 | Đúng chức năng | Test backend (`pytest`) | 100% đạt | **405/405** (39,9 s) | Đạt |
+| 2 | Đúng chức năng | Unit test extension (`node --test`) | 100% đạt | **143/143** (0,4 s) | Đạt |
 | 3 | Đúng chức năng | Test thủ công trên Chrome (196 case gốc + 33 case mới) | 0 lỗi | **195 đạt, 0 lỗi**, 1 case kiểm chưa hết (EXT-NF-01); đã sửa 3 lỗi tìm ra ngày 10/11 | Đạt (còn 1 case) |
 | 4 | Trích xuất | Tỷ lệ bóc công thức (29 trang thật, 6 nguồn) | ≥ 85% | **29/29 = 100%** | Đạt |
 | 5 | Trích xuất | Tỷ lệ nguyên liệu nhận diện được dinh dưỡng | — | **327/333 = 98,2%** | Tốt |
@@ -41,7 +41,7 @@ MAPE giảm từ 123% xuống 21,4% (giảm ~83%). Thời gian p95 lần này l�
 
 ## 4. Kết luận
 
-- **Đạt:** độ đúng chức năng (380 + 133 unit test và 195 case thủ công, 0 lỗi), tỷ lệ bóc công thức 100%, nhận diện nguyên liệu 98,2%, tốc độ (p95 0,23 s so với mục tiêu 3 s), số liệu tất định.
+- **Đạt:** độ đúng chức năng (405 + 143 unit test và 195 case thủ công, 0 lỗi), tỷ lệ bóc công thức 100%, nhận diện nguyên liệu 98,2%, tốc độ (p95 0,23 s so với mục tiêu 3 s), số liệu tất định.
 - **Chưa đạt:** sai số calo trung bình 21,4% so với mục tiêu 15%.
 - **Chưa đo:** thời gian ghi nhật ký với người thật; phần AI (Gemini) sau khi sửa vì hết quota.
 
@@ -63,7 +63,9 @@ Script `evaluation/eval_live.py` nạp extension vào Chromium, mở **29 URL th
 | Sai số trung vị | **13,1%** |
 | Số món sai ≤ 20% | **13/20** |
 
-**Lỗi thật tìm ra nhờ đo trên trang thật (đã sửa 11/11):** trên Taste of Home "Chicken Potpie" (toh-01), trang ghi "2 potpies (8 servings each)". Content script của extension lấy số đầu tiên → **2 khẩu phần**, trong khi đúng là 16 (đường HTML của backend đọc đúng). Kết quả lúc đó: **3.729 kcal/khẩu phần thay vì 475** (sai 685%, MAPE toàn bộ 55,6%). Cách sửa: tách logic đọc khẩu phần thành `extension/src/shared/yield_parser.js` (cùng quy tắc với `_servings_from_yield` của backend), nối vào `content_script.js`, `manifest.json` và chỗ popup tự chèn script, kèm 4 unit test mới (`yield_parser.test.js`; tổng test extension 133/133). Chạy lại trên trang thật: toh-01 = 16 khẩu phần, 466 kcal (sai 1,9%).
+**Lỗi thật tìm ra nhờ đo trên trang thật (đã sửa 11/11):** trên Taste of Home "Chicken Potpie" (toh-01), trang ghi "2 potpies (8 servings each)". Content script của extension lấy số đầu tiên → **2 khẩu phần**, trong khi đúng là 16 (đường HTML của backend đọc đúng). Kết quả lúc đó: **3.729 kcal/khẩu phần thay vì 475** (sai 685%, MAPE toàn bộ 55,6%). Cách sửa: tách logic đọc khẩu phần thành `extension/src/shared/yield_parser.js` (cùng quy tắc với `_servings_from_yield` của backend), nối vào `content_script.js`, `manifest.json` và chỗ popup tự chèn script, kèm 4 unit test mới (`yield_parser.test.js`; tổng test extension khi đó 133/133). Chạy lại trên trang thật: toh-01 = 16 khẩu phần, 466 kcal (sai 1,9%).
+
+**Cập nhật 14/11:** extension thêm cơ chế tách một trang thành nhiều công thức (`multi_recipe.js`). Trang dmx-01 ("2 cách làm sa tế ớt") có 2 khối nguyên liệu, extension tách đúng thành 2 món (6 + 14 = 20 nguyên liệu) trong khi Schema.org của trang gộp thành 1 món 20 nguyên liệu. `eval_live.py` được sửa để so **tổng** nguyên liệu của mọi món tách ra với đáp án; kết quả vẫn 29/29, chạy lại ngày 14/11: test backend 405/405, extension 143/143, MAPE 21,4%, p95 phân tích 0,18 s. (Lần chạy đầu cùng ngày báo 28/29 là do bộ đo coi 1 trang = 1 công thức, không phải lỗi của extension.)
 
 Lưu ý khi diễn giải: ô "khẩu phần đúng" ra 96,4% (không phải 100%) chính vì `reference.json` ghi nhầm 2 khẩu phần cho toh-01; số đúng là 16 như extension đang đọc, nên 1 "sai" đó là lỗi của đáp án chứ không của extension. Cả 29 trang đều có Schema.org nên content script đi nhánh `json-ld` — nhánh đọc DOM thuần (trang không có cấu trúc) chưa được đo trên trang thật. Phép đo dùng Chromium của Playwright (Chrome chính thức từ v137 không còn nhận `--load-extension`), user-agent Chrome thông thường, nghỉ 2 s giữa các trang.
 
@@ -82,8 +84,8 @@ Chạy từ thư mục `AI-Nutrition-Assistant/`, dùng Python đã cài `backen
 
 | Số liệu | Script / lệnh | Đầu ra |
 |---|---|---|
-| Mục 1 dòng 1 (380 test backend) | `cd backend && python -m pytest tests -q` | màn hình |
-| Mục 1 dòng 2 (133 test extension) | `cd extension && node --test tests/*.test.js` | màn hình |
+| Mục 1 dòng 1 (405 test backend) | `cd backend && python -m pytest tests -q` | màn hình |
+| Mục 1 dòng 2 (143 test extension) | `cd extension && node --test tests/*.test.js` | màn hình |
 | Mục 1 dòng 3 (test thủ công Chrome) | bộ kịch bản CDP của lần chạy 10/11, mô tả trong `extension/tests/TEST_RESULTS.md`; danh sách case `TEST_CASES.md` | `TEST_RESULTS.md` |
 | "Đáp án" (calo, số nguyên liệu, khẩu phần) | `python evaluation/fetch_pages.py` (đọc `data/recipe_urls.json`) | `data/pages/`, `data/reference.json` |
 | Mục 1 dòng 4–10 (trích xuất, calo, thời gian) trên HTML đã lưu | `python evaluation/eval_analysis.py --repeat 3` | `results/analysis_deterministic.csv/json` |

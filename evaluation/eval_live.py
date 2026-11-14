@@ -150,15 +150,22 @@ def main():
             continue
         raw = data.get("raw_ingredients_text") or data.get("ingredients") or []
         exp = ref.get("expected_ingredients")
+        # Một trang có thể chứa nhiều món (extension tách theo khối "Nguyên liệu"), trong khi
+        # Schema.org của trang gộp tất cả vào 1 Recipe. Khi đó so TỔNG nguyên liệu của mọi món
+        # tách ra với đáp án, và tên/khẩu phần đúng nếu có ÍT NHẤT một món khớp.
+        recipes = (res or {}).get("recipes") or [data]
+        total = sum(len(r.get("raw_ingredients_text") or r.get("ingredients") or []) for r in recipes)
         row.update({
-            "name": data.get("name"),
-            "name_ok": name_matches(data.get("name"), ref.get("ref_name")),
+            "name": " | ".join(str(r.get("name")) for r in recipes),
+            "name_ok": any(name_matches(r.get("name"), ref.get("ref_name")) for r in recipes),
             "servings_ext": data.get("servings"),
             "ref_servings": ref.get("ref_servings"),
-            "servings_ok": (data.get("servings") == ref.get("ref_servings")) if ref.get("ref_servings") else None,
+            "servings_ok": (any(r.get("servings") == ref.get("ref_servings") for r in recipes)
+                            if ref.get("ref_servings") else None),
             "ingredients_ext": len(raw),
+            "ingredients_total_on_page": total,
             "ingredients_expected": exp,
-            "extract_ok": bool(data.get("name")) and (exp is None or len(raw) >= 0.9 * exp),
+            "extract_ok": all(r.get("name") for r in recipes) and (exp is None or total >= 0.9 * exp),
             "extract_source": data.get("source"),
         })
         t0 = time.perf_counter()

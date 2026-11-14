@@ -20,7 +20,11 @@ Phạm vi: chỉ đo extension. Backend và độ chính xác calo không nằm 
 | 6 | Tên món đúng / khẩu phần đúng | so với đáp án từ Schema.org của trang | — | **96,6% / 96,4%** |
 | 7 | Widget nổi được chèn vào trang | kiểm DOM sau khi quét | — | **100%** |
 | 8 | Thời gian quét của extension | từ lúc gửi yêu cầu tới lúc có kết quả | — | **p50 0,006 s, p95 khoảng 0,05–0,2 s** |
-| 9 | Thời gian ghi 1 món vào nhật ký ăn uống | Bấm giờ: nhập tay vào Macros Calculator vs dùng extension | Nhanh hơn rõ rệt | Chưa đo, cần người thử (đã có mẫu ở `evaluation/user_timing/`) |
+| 9 | Độ phủ unit test | `node --test --experimental-test-coverage` (11 module trong `src/shared`) | — | **dòng 95,1% · nhánh 88,4% · hàm 84,2%** |
+| 10 | Ổn định | Quét 3 lần liên tiếp phải cho cùng kết quả | 100% | **29/29 (100%)** ✅ |
+| 11 | Lỗi JavaScript của extension | Bắt lỗi console phát sinh từ extension trên 29 trang | 0 | **0 lỗi** ✅ |
+| 12 | Độ bền khi trang không có Schema.org | Gỡ JSON-LD khỏi trang rồi quét (buộc đọc từ DOM) | — | **22/29 (75,9%)**; hỏng trên Taste of Home 0/3, Simply Recipes 0/1, Love & Lemons 0/3 ⚠️ |
+| 13 | Thời gian ghi 1 món vào nhật ký ăn uống | Bấm giờ: nhập tay vào Macros Calculator vs dùng extension | Nhanh hơn rõ rệt | Chưa đo, cần người thử (đã có mẫu ở `evaluation/user_timing/`) |
 
 > Chạy bằng `python evaluation/run_all.py`. Chi tiết từng trang: `evaluation/results/live_extension.csv`. Báo cáo số liệu và bảng script: `BAO_CAO_TIEU_CHI_DANH_GIA.md`.
 
@@ -57,7 +61,7 @@ Hai chỉ số 96% ở dòng 6 không phải do extension sai: `reference.json` 
 
 ## 3. Hạn chế và hướng phát triển
 
-- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên chỉ số bóc nguyên liệu không độc lập hoàn toàn; cả 29 trang đều có Schema.org, nhánh đọc DOM trên trang không có cấu trúc chưa được đo.
+- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên chỉ số bóc nguyên liệu không độc lập hoàn toàn. Khi gỡ Schema.org, extension chỉ đọc được 22/29 trang: nhánh đọc DOM chưa hỗ trợ các trang Taste of Home, Simply Recipes, Love & Lemons. Cần bổ sung bộ chọn (selector) cho các kiểu trang này.
 - Chưa có số tham chiếu cho món Việt (phần lớn trang có đáp án là món Âu).
 - Test thủ công trên trang công thức thật mới kiểm bbcgoodfood.com (EXT-NF-01); `eval_live.py` đã bù 29 URL.
 - Extension đang cố định địa chỉ `localhost:8000`, chưa triển khai lên server.

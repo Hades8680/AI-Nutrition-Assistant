@@ -7,12 +7,15 @@ Script này:
      lúc bấm nút trên popup) và đo: có nhận ra công thức không, tên món, số khẩu
      phần, số dòng nguyên liệu, widget nổi có được chèn vào trang không, thời gian quét.
   4. So kết quả với "đáp án" lấy từ Schema.org của chính trang (data/reference.json).
+  5. Lượt thứ hai: gỡ toàn bộ Schema.org (JSON-LD) khỏi trang trước khi extension quét, để
+     đo nhánh đọc thẳng DOM, độc lập với "đáp án".
 
 Không dùng backend, không gọi AI.
 
 Chỉ số: tỷ lệ tải được trang, tỷ lệ extension nhận ra công thức, tỷ lệ bóc đủ nguyên
 liệu (tổng >= 90% so với đáp án, có tên), tên đúng, khẩu phần đúng, widget được chèn,
-thời gian quét p50 / p95.
+thời gian quét p50 / p95, độ ổn định (3 lần quét cho cùng kết quả), số lỗi JavaScript phát
+sinh từ extension, và tỷ lệ nhận ra / bóc đủ khi không có Schema.org.
 
 Cần: pip install -r evaluation/requirements-eval.txt
       playwright install chromium     (chỉ cần lần đầu)
@@ -72,10 +75,31 @@ def name_matches(got, ref):
     return bool(a and b and (a in b or b in a or len(set(a.split()) & set(b.split())) >= max(1, len(b.split()) // 2)))
 
 
+LD_JSON = re.compile(r"<script[^>]*application/ld\+json[^>]*>.*?</script>", re.S | re.I)
+
+
+def strip_ld_json(route):
+    """Gỡ Schema.org khỏi tài liệu HTML trước khi trang nạp (chỉ dùng cho lượt DOM-only)."""
+    if route.request.resource_type != "document":
+        return route.continue_()
+    try:
+        resp = route.fetch()
+        route.fulfill(response=resp, body=LD_JSON.sub("", resp.text()))
+    except Exception:
+        route.continue_()
+
+
 def scan_live(ctx, sw, ref, wait_s):
     """Mở URL thật, trả về dict kết quả quét của extension."""
     out = {"load_ok": False}
     page = ctx.new_page()
+    ext_errors = []
+
+    def on_console(msg):
+        if msg.type == "error" and (msg.location or {}).get("url", "").startswith("chrome-extension://"):
+            ext_errors.append(msg.text[:120])
+    page.on("console", on_console)
+    page.on("pageerror", lambda e: ext_errors.append(str(e)[:120]) if "chrome-extension://" in str(getattr(e, "stack", "") or "") else None)
     try:
         t0 = time.perf_counter()
         resp = page.goto(ref["url"], wait_until="domcontentloaded", timeout=45000)
@@ -97,8 +121,14 @@ def scan_live(ctx, sw, ref, wait_s):
                 break
             page.wait_for_timeout(1500)
         out["scan_s"] = round(time.perf_counter() - t1, 3)
+        # Độ ổn định: quét thêm 2 lần, kết quả (tên + từng dòng nguyên liệu) phải y hệt lần đầu.
+        sig = lambda r: json.dumps([(x.get("name"), x.get("servings"), x.get("raw_ingredients_text"))
+                                    for x in ((r or {}).get("recipes") or [])], ensure_ascii=False, sort_keys=True)
+        if res and res.get("count"):
+            out["stable"] = all(sig(sw.evaluate(SCAN_JS, page.url)) == sig(res) for _ in range(2))
         out["widget_injected"] = page.evaluate(
             "() => !!document.getElementById('ai-nutrition-floating-widget')")
+        out["extension_errors"] = len(ext_errors)
         return out, res
     except Exception as e:  # mạng lỗi, timeout, chặn bot...
         out["error"] = str(e)[:200]
@@ -139,6 +169,15 @@ def main():
             print(f"{ref['id']:8} load={info.get('http_status')} recipes={n} scan={info.get('scan_s')}s "
                   f"{info.get('error', '')[:60]}")
             time.sleep(args.delay)
+        # Lượt 2: gỡ Schema.org, extension buộc phải đọc từ DOM
+        ctx.route("**/*", strip_ld_json)
+        dom_scans = {}
+        for ref in refs:
+            info, res = scan_live(ctx, sw, ref, args.wait)
+            dom_scans[ref["id"]] = (info, res)
+            print(f"{ref['id']:8} [không Schema.org] recipes={(res or {}).get('count')}")
+            time.sleep(args.delay)
+        ctx.unroute("**/*", strip_ld_json)
         ctx.close()
 
     # Giai đoạn 2: chấm kết quả quét so với đáp án
@@ -175,6 +214,17 @@ def main():
         })
         rows.append(row)
 
+    # Gắn kết quả lượt DOM-only vào từng dòng
+    for row, ref in zip(rows, refs):
+        _, dres = dom_scans[ref["id"]]
+        drecipes = (dres or {}).get("recipes") or []
+        dtotal = sum(len(r.get("raw_ingredients_text") or []) for r in drecipes)
+        exp = ref.get("expected_ingredients")
+        row["dom_detected"] = bool(drecipes)
+        row["dom_ingredients_total"] = dtotal
+        row["dom_extract_ok"] = bool(drecipes) and all(r.get("name") for r in drecipes) and (exp is None or dtotal >= 0.9 * exp)
+        row["dom_source"] = (dres or {}).get("data", {}) and dres["data"].get("source")
+
     n = len(rows)
     scan_t = [r["scan_s"] for r in rows if r.get("scan_s") is not None and r.get("extension_detected")]
     sv = [r["servings_ok"] for r in rows if r.get("servings_ok") is not None]
@@ -190,6 +240,11 @@ def main():
         "name_ok_pct": pct(sum(1 for r in rows if r.get("name_ok")), sum(1 for r in rows if "name_ok" in r)),
         "servings_ok_pct": pct(sum(sv), len(sv)),
         "widget_injected_pct": pct(sum(1 for r in rows if r.get("widget_injected")), sum(1 for r in rows if r["extension_detected"])),
+        "stable_pct": pct(sum(1 for r in rows if r.get("stable")), sum(1 for r in rows if "stable" in r)),
+        "extension_error_pages": sum(1 for r in rows if r.get("extension_errors")),
+        "extension_errors_total": sum(r.get("extension_errors", 0) for r in rows),
+        "dom_only_detected_pct": pct(sum(1 for r in rows if r["dom_detected"]), n),
+        "dom_only_extract_success_pct": pct(sum(1 for r in rows if r["dom_extract_ok"]), n),
         "scan_p50_s": round(percentile(scan_t, 50), 3) if scan_t else None,
         "scan_p95_s": round(percentile(scan_t, 95), 3) if scan_t else None,
     }

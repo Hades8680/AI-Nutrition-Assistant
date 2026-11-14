@@ -48,11 +48,15 @@ Không có mạng: thêm `--skip-live` (chỉ chạy 143 test đơn vị).
 | Bóc đủ tên + nguyên liệu | ≥ 85% | 29/29 (100%) |
 | Tên món đúng / khẩu phần đúng | — | 96,6% / 96,4% |
 | Widget nổi được chèn | — | 100% |
-| Thời gian quét của extension p95 | — | ~0,05–0,2 s |
+| Thời gian quét của extension p95 | — | ~0,05–0,3 s |
+| Độ phủ unit test (dòng / nhánh / hàm) | — | 95,1% / 88,4% / 84,2% |
+| Ổn định (3 lần quét giống nhau) | 100% | 29/29 |
+| Lỗi JavaScript của extension | 0 | 0 |
+| Đọc được khi gỡ Schema.org (buộc đọc DOM) | — | 22/29 (75,9%), hỏng trên Taste of Home, Simply Recipes, Love & Lemons |
 
 ## 6. Thầy có thể hỏi
 
 - **"Đáp án lấy ở đâu?"** Từ dữ liệu Schema.org của chính trang. Hạn chế: extension cũng đọc Schema.org ở nhánh `json-ld`, nên chỉ số này không chứng minh đọc được trang không có cấu trúc (đã ghi trong báo cáo).
 - **"Đã tìm ra lỗi gì nhờ đo trên trang thật?"** Món Taste of Home "2 potpies (8 servings each)" bị đọc thành 2 khẩu phần (đúng là 16); đã sửa (`yield_parser.js`) và có test.
-- **"Còn gì chưa đo?"** Test thủ công trong Chrome (196 case, `extension/tests/TEST_RESULTS.md`), thời gian ghi nhật ký với người thật, và nhánh đọc DOM trên trang không có Schema.org.
+- **"Còn gì chưa đo?"** Test thủ công trong Chrome (196 case, `extension/tests/TEST_RESULTS.md`), thời gian ghi nhật ký với người thật. Điểm yếu đã biết: khi gỡ Schema.org, extension chỉ đọc được 22/29 trang (hỏng trên Taste of Home, Simply Recipes, Love & Lemons), chưa sửa.
 - **Lỗi "No module named playwright":** chạy `backend\.venv\Scripts\python.exe -m pip install -r evaluation\requirements-eval.txt` rồi `... -m playwright install chromium`.

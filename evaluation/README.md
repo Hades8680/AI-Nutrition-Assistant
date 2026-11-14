@@ -36,6 +36,7 @@ python evaluation/eval_live.py --headed --ids bbc-01,toh-01
 - Bước nào hỏng thì báo cáo ghi "chưa đo", không lấy lại số của lần chạy trước.
 
 ## Lưu ý khi diễn giải
-- "Đáp án" lấy từ Schema.org của chính trang, mà extension cũng đọc Schema.org ở nhánh `json-ld`. Vì vậy chỉ số bóc nguyên liệu trên các trang này không độc lập hoàn toàn, và nhánh đọc DOM (trang không có cấu trúc) chưa được đo trên trang thật.
+- "Đáp án" lấy từ Schema.org của chính trang, mà extension cũng đọc Schema.org ở nhánh `json-ld`. Vì vậy chỉ số bóc nguyên liệu trên các trang này không độc lập hoàn toàn. Để bù, `eval_live.py` chạy thêm một lượt gỡ toàn bộ Schema.org khỏi trang (chỉ số `dom_only_*`), buộc extension đọc từ DOM.
+- Độ phủ test trong `run_all.py` chỉ tính các module `extension/src/shared`, không gồm `content_script.js` và `popup.js`.
 - Một trang có thể chứa nhiều món: extension tách ra, còn Schema.org gộp thành một. Bộ đo cộng tổng nguyên liệu của các món tách ra rồi so với đáp án.
 - `data/pages/` chứa HTML tải từ các trang web, chỉ để đo nội bộ, không đưa lên repo công khai.

@@ -14,8 +14,12 @@ Phạm vi: chỉ đánh giá extension (backend và độ chính xác calo khôn
 | 6 | Trang thật | Tên món đúng | — | **96,6%** | Tốt |
 | 7 | Trang thật | Khẩu phần đúng | — | **96,4%** | Tốt (xem lưu ý) |
 | 8 | Trang thật | Widget nổi được chèn vào trang | — | **100%** | Tốt |
-| 9 | Hiệu năng | Thời gian quét của extension | — | **p50 0,006 s · p95 khoảng 0,05–0,2 s** | Tốt |
-| 10 | Hiệu quả | Thời gian ghi 1 món vào nhật ký (extension so với nhập tay) | Nhanh hơn rõ rệt | **Chưa đo** — cần người thử | Chưa có số |
+| 9 | Hiệu năng | Thời gian quét của extension | — | **p50 0,006 s · p95 khoảng 0,05–0,3 s** | Tốt |
+| 10 | Đúng chức năng | Độ phủ của unit test (chỉ 11 module trong `src/shared`, không gồm `content_script.js`, `popup.js`) | — | **dòng 95,1% · nhánh 88,4% · hàm 84,2%** | Tốt |
+| 11 | Tin cậy | Ổn định: quét 3 lần liên tiếp phải cho cùng tên, khẩu phần, nguyên liệu | 100% | **29/29 (100%)** | Đạt |
+| 12 | Tin cậy | Lỗi JavaScript phát sinh từ extension trên 29 trang | 0 | **0 lỗi** | Đạt |
+| 13 | Độ bền | Nhận ra và bóc đủ khi **gỡ Schema.org** khỏi trang (buộc đọc từ DOM) | — | **22/29 (75,9%)**: BBC 16/16, Cookpad 5/5, Điện Máy Xanh 1/1; **Taste of Home 0/3, Simply Recipes 0/1, Love & Lemons 0/3** | Chưa tốt |
+| 14 | Hiệu quả | Thời gian ghi 1 món vào nhật ký (extension so với nhập tay) | Nhanh hơn rõ rệt | **Chưa đo** — cần người thử | Chưa có số |
 
 Lưu ý hai chỉ số 96%: `reference.json` ghi nhầm khẩu phần của toh-01 là 2 (đúng là 16, extension đọc đúng), và tên món của dmx-01 (trang "2 cách làm sa tế ớt") sau khi tách thành 2 món không khớp tiêu đề dài của trang. Cả hai là lỗi của đáp án chứ không phải của extension.
 
@@ -32,7 +36,8 @@ Lưu ý hai chỉ số 96%: `reference.json` ghi nhầm khẩu phần của toh-
 
 ## 4. Hạn chế cần nêu
 
-- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên chỉ số bóc nguyên liệu trên các trang này không độc lập hoàn toàn. Cả 29 trang đều có Schema.org, nhánh đọc thẳng DOM (trang không có cấu trúc) chưa được đo trên trang thật.
+- "Đáp án" lấy từ Schema.org mà extension cũng đọc ở nhánh `json-ld`, nên các chỉ số 4–5 không độc lập hoàn toàn. Chỉ số 13 bù lại bằng cách gỡ Schema.org khỏi trang rồi đo lại, và cho thấy nhánh đọc DOM **không đọc được** các trang Taste of Home, Simply Recipes, Love & Lemons (7/29 trang). Nếu gặp trang cùng kiểu mà không có Schema.org thì extension sẽ không nhận ra công thức. Đây là điểm yếu chưa sửa.
+- Độ phủ test (chỉ số 10) chỉ tính các module trong `src/shared`; `content_script.js` và `popup.js` (phần lớn code) không nằm trong số đo.
 - Chưa có số tham chiếu cho món Việt.
 - Test thủ công trên trang công thức thật mới kiểm bbcgoodfood.com (EXT-NF-01).
 - Phép đo chạy bằng Chromium của Playwright, không phải Chrome cài sẵn (Chrome chính thức từ v137 không còn nhận `--load-extension`).

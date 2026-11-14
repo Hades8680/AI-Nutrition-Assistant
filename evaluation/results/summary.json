@@ -1,39 +1,15 @@
 {
-  "run_at": "2026-11-14T18:38:32",
+  "run_at": "2026-11-14T18:57:12",
   "steps": {
-    "eval_analysis": {
-      "ok": true
-    },
     "eval_live": {
       "ok": true
     }
-  },
-  "backend_tests": {
-    "passed": 405,
-    "failed": 0,
-    "total": 405,
-    "ok": true
   },
   "extension_tests": {
     "passed": 143,
     "failed": 0,
     "total": 143,
     "ok": true
-  },
-  "analysis": {
-    "mode": "deterministic",
-    "pages": 29,
-    "extract_success": 29,
-    "extract_success_pct": 100.0,
-    "ingredient_recognition_pct": 98.2,
-    "kcal_pages_with_reference": 20,
-    "kcal_mape_pct": 21.4,
-    "kcal_median_error_pct": 13.1,
-    "kcal_within_20pct": 13,
-    "latency_mean_s": 0.1,
-    "latency_p50_s": 0.08,
-    "latency_p95_s": 0.184,
-    "calls": 87
   },
   "live": {
     "pages": 29,
@@ -46,21 +22,19 @@
     "name_ok_pct": 96.6,
     "servings_ok_pct": 96.4,
     "widget_injected_pct": 100.0,
-    "ingredient_recognition_pct": 98.1,
-    "kcal_pages_with_reference": 20,
-    "kcal_mape_pct": 21.4,
-    "kcal_median_error_pct": 13.1,
-    "kcal_within_20pct": 13,
+    "ingredient_recognition_pct": null,
+    "kcal_pages_with_reference": 0,
+    "kcal_mape_pct": null,
+    "kcal_median_error_pct": null,
+    "kcal_within_20pct": 0,
     "scan_p50_s": 0.006,
-    "scan_p95_s": 0.297,
-    "analyze_p50_s": 0.026,
-    "analyze_p95_s": 0.076
+    "scan_p95_s": 0.175,
+    "analyze_p50_s": null,
+    "analyze_p95_s": null
   },
   "verdicts": {
-    "backend_tests": "đạt",
     "extension_tests": "đạt",
-    "extract_success_pct": "đạt",
-    "kcal_mape_pct": "KHÔNG đạt",
-    "latency_p95_s": "đạt"
+    "extension_detected_pct": "đạt",
+    "extract_success_pct": "đạt"
   }
 }

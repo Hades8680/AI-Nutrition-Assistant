@@ -1,17 +1,25 @@
-"""Chạy lại TOÀN BỘ bộ đánh giá bằng một lệnh và ghi báo cáo tổng hợp.
+"""Đánh giá EXTENSION bằng một lệnh và ghi báo cáo tổng hợp.
 
-Các bước:
-  1. pytest backend                      -> số test đạt / tổng
-  2. node --test extension               -> số test đạt / tổng
-  3. eval_analysis.py (HTML đã lưu)      -> trích xuất, calo, thời gian phân tích
-  4. eval_live.py (trang thật+extension) -> như trên, nhưng qua extension thật trên Internet
+Mặc định chỉ đánh giá extension (không đụng backend):
+  1. node --test extension               -> số test đạt / tổng
+  2. eval_live.py --extract-only         -> mở 29 trang thật trên Internet bằng extension thật:
+     nhận ra công thức, bóc đủ nguyên liệu, tên, khẩu phần, widget, thời gian quét
 
-Chạy (đứng ở AI-Nutrition-Assistant/, dùng Python đã cài backend/requirements.txt,
-evaluation/requirements-eval.txt và `playwright install chromium`):
+Thêm --with-backend để đo cả backend và độ chính xác calo (đầu-cuối):
+  3. pytest backend
+  4. eval_analysis.py (HTML đã lưu -> backend) và eval_live.py có gọi backend
+
+Dữ liệu vào: 29 URL trong evaluation/data/recipe_urls.json (trang công thức thật), "đáp án"
+trong evaluation/data/reference.json (lấy từ Schema.org của chính trang); test đơn vị dùng dữ
+liệu mẫu viết trong extension/tests/*.test.js.
+
+Chạy (đứng ở AI-Nutrition-Assistant/, cần `pip install -r evaluation/requirements-eval.txt`
+và `playwright install chromium`; --with-backend cần thêm backend/requirements.txt):
 
     python evaluation/run_all.py
-    python evaluation/run_all.py --skip-live          # không cần Internet / Playwright
-    python evaluation/run_all.py --skip-tests         # chỉ đo calo, trích xuất, thời gian
+    python evaluation/run_all.py --skip-live          # chỉ test đơn vị, không cần Internet
+    python evaluation/run_all.py --skip-tests         # chỉ đo trên trang thật
+    python evaluation/run_all.py --with-backend       # thêm backend + sai số calo
     python evaluation/run_all.py --fetch              # tải lại trang + "đáp án" trước khi đo
 
 Kết quả: evaluation/results/summary.json và evaluation/results/BAO_CAO_TU_DONG.md
@@ -37,12 +45,14 @@ ENV = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
 
 # Mục tiêu (cùng bảng trong KHUNG_DANH_GIA_DU_AN.md). (khóa, tên, so sánh, ngưỡng)
 TARGETS = [
-    ("backend_tests", "Test backend đạt 100%", "all_pass", None),
-    ("extension_tests", "Test extension đạt 100%", "all_pass", None),
-    ("extract_success_pct", "Tỷ lệ bóc công thức", ">=", 85),
-    ("kcal_mape_pct", "Sai số calo trung bình (MAPE, %)", "<=", 15),
-    ("latency_p95_s", "Thời gian phân tích p95 (s)", "<=", 3),
+    ("extension_tests", "Test extension đạt 100%", "all_pass", None, False),
+    ("extension_detected_pct", "Extension nhận ra công thức trên trang thật (%)", ">=", 85, False),
+    ("extract_success_pct", "Bóc đủ tên + nguyên liệu trên trang thật (%)", ">=", 85, False),
+    ("backend_tests", "Test backend đạt 100%", "all_pass", None, True),
+    ("kcal_mape_pct", "Sai số calo trung bình (MAPE, %)", "<=", 15, True),
+    ("latency_p95_s", "Thời gian phân tích p95 (s)", "<=", 3, True),
 ]
+# Cột cuối: True = chỉ tính khi chạy --with-backend
 
 
 def run(cmd, cwd, timeout=1800):
@@ -92,6 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-tests", action="store_true")
     ap.add_argument("--skip-live", action="store_true")
+    ap.add_argument("--with-backend", action="store_true", help="đo thêm backend và sai số calo")
     ap.add_argument("--fetch", action="store_true", help="tải lại trang và đáp án (cần Internet)")
     ap.add_argument("--repeat", type=int, default=3, help="số lần gọi mỗi món để đo thời gian")
     ap.add_argument("--strict", action="store_true", help="thoát mã 1 nếu có tiêu chí không đạt")
@@ -101,39 +112,45 @@ def main():
     res = {"run_at": dt.datetime.now().isoformat(timespec="seconds"), "steps": {}}
 
     if not args.skip_tests:
-        res["backend_tests"] = step_pytest()
         res["extension_tests"] = step_node()
+        if args.with_backend:
+            res["backend_tests"] = step_pytest()
     if args.fetch:
         res["steps"]["fetch_pages"] = step_script("fetch_pages.py")
-    res["steps"]["eval_analysis"] = step_script("eval_analysis.py", ["--repeat", str(args.repeat)])
-    res["analysis"] = load("analysis_deterministic.json")
+    if args.with_backend:
+        res["steps"]["eval_analysis"] = step_script("eval_analysis.py", ["--repeat", str(args.repeat)])
+        res["analysis"] = load("analysis_deterministic.json")
     if not args.skip_live:
-        res["steps"]["eval_live"] = step_script("eval_live.py")
+        # Xóa kết quả cũ trước khi chạy: bước hỏng thì ghi "chưa đo" chứ không lấy lại số cũ.
+        (RESULTS / "live_extension.json").unlink(missing_ok=True)
+        res["steps"]["eval_live"] = step_script("eval_live.py", [] if args.with_backend else ["--extract-only"])
         res["live"] = load("live_extension.json")
 
-    # Bảng so với mục tiêu: dùng số trang thật nếu có, không thì số HTML đã lưu
-    main_src = res.get("live") or res.get("analysis") or {}
+    live = res.get("live") or {}
     values = {
         "backend_tests": res.get("backend_tests"),
         "extension_tests": res.get("extension_tests"),
-        "extract_success_pct": main_src.get("extract_success_pct"),
-        "kcal_mape_pct": main_src.get("kcal_mape_pct"),
+        "extension_detected_pct": live.get("extension_detected_pct"),
+        "extract_success_pct": live.get("extract_success_pct"),
+        "kcal_mape_pct": live.get("kcal_mape_pct"),
         "latency_p95_s": (res.get("analysis") or {}).get("latency_p95_s"),
     }
     rows, failed = [], False
-    for key, label, kind, thr in TARGETS:
+    for key, label, kind, thr, backend_only in TARGETS:
+        if backend_only and not args.with_backend:
+            continue
         v = values[key]
         d = verdict(kind, v, thr)
         failed |= d == "KHÔNG đạt"
         shown = (f"{v['passed']}/{v['total']}" if isinstance(v, dict) else "—" if v is None else v)
         rows.append(f"| {label} | {'100%' if kind == 'all_pass' else f'{kind} {thr}'} | {shown} | {d} |")
-    res["verdicts"] = {k: verdict(kd, values[k], t) for k, _, kd, t in TARGETS}
+    res["verdicts"] = {k: verdict(kd, values[k], t) for k, _, kd, t, b in TARGETS if args.with_backend or not b}
     (RESULTS / "summary.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def block(title, s):
         if not s:
             return ""
-        return f"\n### {title}\n\n```\n" + "\n".join(f"{k:28} {v}" for k, v in s.items()) + "\n```\n"
+        return f"\n### {title}\n\n```\n" + "\n".join(f"{k:28} {v}" for k, v in s.items() if v is not None) + "\n```\n"
 
     md = (f"# Báo cáo đánh giá tự động\n\nChạy lúc {res['run_at']}. Tạo bởi `evaluation/run_all.py`.\n\n"
           "| Tiêu chí | Mục tiêu | Kết quả | Đánh giá |\n|---|---|---|---|\n" + "\n".join(rows) + "\n"

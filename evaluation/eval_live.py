@@ -107,6 +107,9 @@ def main():
     ap.add_argument("--headed", action="store_true", help="hiện cửa sổ trình duyệt")
     ap.add_argument("--delay", type=float, default=2.0, help="nghỉ giữa các trang (giây), tránh bị chặn")
     ap.add_argument("--wait", type=float, default=2.5, help="đợi content script sau khi tải (giây)")
+    ap.add_argument("--extract-only", action="store_true",
+                    help="chỉ đánh giá extension (nhận ra công thức, tên, khẩu phần, nguyên liệu, widget, "
+                         "thời gian quét); không gọi backend nên không có chỉ số calo")
     args = ap.parse_args()
 
     from playwright.sync_api import sync_playwright
@@ -136,7 +139,7 @@ def main():
         ctx.close()
 
     # Giai đoạn 2: đưa payload extension bóc được vào backend
-    client, headers = ea.setup_app("deterministic")
+    client, headers = (None, None) if args.extract_only else ea.setup_app("deterministic")
     rows, lat = [], []
     for ref in refs:
         info, res = scans[ref["id"]]
@@ -168,6 +171,9 @@ def main():
             "extract_ok": all(r.get("name") for r in recipes) and (exp is None or total >= 0.9 * exp),
             "extract_source": data.get("source"),
         })
+        if args.extract_only:
+            rows.append(row)
+            continue
         t0 = time.perf_counter()
         r = client.post("/api/recipes/analyze", json={**data, "selected_serving": 1.0}, headers=headers)
         row["analyze_s"] = round(time.perf_counter() - t0, 3)

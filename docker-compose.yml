@@ -9,11 +9,34 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=sqlite:///./nutrition_assistant.db
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/nutrition_db
+      - MACROS_CALCULATOR_BASE_URL=http://host.docker.internal:8001/api
       - USDA_API_KEY=DEMO_KEY
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-1.5-flash}
       - OPENAI_API_KEY=
       - OPENAI_BASE_URL=https://api.openai.com/v1
       - AI_MODEL=gpt-4o-mini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./backend/nutrition_assistant.db:/app/nutrition_assistant.db
     restart: unless-stopped
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    container_name: nutrition_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nutrition_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

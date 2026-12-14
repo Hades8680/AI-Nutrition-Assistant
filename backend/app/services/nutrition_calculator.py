@@ -206,6 +206,19 @@ class NutritionCalculator:
         }
         
     @staticmethod
+    def tier_for(total_score: float) -> tuple:
+        """Vietnamese tier name and colour for a 0-100 score (Phần 10)."""
+        if total_score >= 86.0:
+            return "Rất phù hợp", "#10B981"  # Emerald Green
+        if total_score >= 71.0:
+            return "Phù hợp", "#3B82F6"  # Blue
+        if total_score >= 51.0:
+            return "Khá phù hợp", "#F59E0B"  # Amber
+        if total_score >= 31.0:
+            return "Ít phù hợp", "#F97316"  # Orange
+        return "Không phù hợp", "#EF4444"  # Red
+
+    @staticmethod
     def calculate_compatibility(
         serving_nutrition: Dict[str, float],
         user_nutrition_profile: Dict[str, float],
@@ -296,23 +309,8 @@ class NutritionCalculator:
                 
         total_score = round(min(100.0, max(0.0, cal_score + prot_score + macro_score + goal_score)), 1)
         
-        # Determine Vietnamese Tier & Color (Phần 10)
-        if total_score >= 86.0:
-            tier = "Rất phù hợp"
-            color = "#10B981"  # Emerald Green
-        elif total_score >= 71.0:
-            tier = "Phù hợp"
-            color = "#3B82F6"  # Blue
-        elif total_score >= 51.0:
-            tier = "Khá phù hợp"
-            color = "#F59E0B"  # Amber
-        elif total_score >= 31.0:
-            tier = "Ít phù hợp"
-            color = "#F97316"  # Orange
-        else:
-            tier = "Không phù hợp"
-            color = "#EF4444"  # Red
-            
+        tier, color = NutritionCalculator.tier_for(total_score)
+
         return PersonalizedScore(
             score=total_score,
             tier=tier,

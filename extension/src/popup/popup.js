@@ -26,6 +26,8 @@ let cachedRecipeData = null;
 let detectedRecipesList = [];
 let currentActiveRecipeIndex = 0;
 let currentAnalysisData = null;
+let currentHistoryId = null;
+let goalSwapsRequest = 0; // newest request wins when recipes are switched quickly
 
 // Goal mapping dictionary
 const GOAL_NAMES_VN = {
@@ -196,6 +198,11 @@ function setupEventListeners() {
     btnSubstitutions.addEventListener("click", () => openSubstitutionsDrawer(false));
   }
 
+  const btnAddToPlan = document.getElementById("btn-add-to-plan");
+  if (btnAddToPlan) btnAddToPlan.addEventListener("click", handleAddToPlan);
+  const planDateInput = document.getElementById("plan-date-input");
+  if (planDateInput && !planDateInput.value) planDateInput.value = localIsoDate(new Date());
+
   const btnRunAgent = document.getElementById("btn-run-agent");
   if (btnRunAgent) btnRunAgent.addEventListener("click", runSubstitutionAgent);
   const btnBannerSubstitute = document.getElementById("btn-banner-substitute");
@@ -223,7 +230,7 @@ function setupEventListeners() {
       if (!isNaN(idx) && detectedRecipesList[idx]) {
         currentActiveRecipeIndex = idx;
         cachedRecipeData = detectedRecipesList[idx];
-        currentSelectedServing = detectedRecipesList[idx].servings || 1.0;
+        currentSelectedServing = 1.0; // one person's serving, not the recipe's yield
         servingValEl.innerText = currentSelectedServing;
         analyzeRecipe(cachedRecipeData);
 
@@ -802,7 +809,7 @@ function triggerPageExtraction() {
             }
 
             cachedRecipeData = response.data || response.recipes[0];
-            currentSelectedServing = cachedRecipeData.servings || 1.0;
+            currentSelectedServing = 1.0; // one person's serving, not the recipe's yield
             servingValEl.innerText = currentSelectedServing;
             analyzeRecipe(cachedRecipeData);
             return true;
@@ -812,7 +819,7 @@ function triggerPageExtraction() {
             currentActiveRecipeIndex = 0;
             if (multiRecipeBanner) multiRecipeBanner.classList.add("hidden");
             cachedRecipeData = response.data;
-            currentSelectedServing = cachedRecipeData.servings || 1.0;
+            currentSelectedServing = 1.0; // one person's serving, not the recipe's yield
             servingValEl.innerText = currentSelectedServing;
             analyzeRecipe(response.data);
             return true;
@@ -829,7 +836,7 @@ function triggerPageExtraction() {
             if (chrome.scripting && chrome.scripting.executeScript && tab.id) {
               chrome.scripting.executeScript({
                 target: { tabId: tab.id },
-                files: ["src/shared/ingredient_filter.js", "src/shared/yield_parser.js", "src/content/highlight.js", "src/content/content_script.js"]
+                files: ["src/shared/ingredient_filter.js", "src/shared/yield_parser.js", "src/shared/multi_recipe.js", "src/content/highlight.js", "src/content/content_script.js"]
               }, () => {
                 // Retry sendMessage after injection
                 chrome.tabs.sendMessage(tab.id, { action: "EXTRACT_RECIPES" }, (retryResponse) => {
@@ -872,6 +879,8 @@ function fallbackDemoRecipe() {
     ]
   };
   cachedRecipeData = demoRecipe;
+  currentSelectedServing = 1.0; // one person's serving, not the recipe's yield
+  servingValEl.innerText = currentSelectedServing;
   analyzeRecipe(demoRecipe);
 }
 
@@ -888,6 +897,12 @@ const historyIdByRecipe = new WeakMap();
 function clearAnalysisView() {
   currentAnalysisData = null;
   currentRecipeId = null;
+  currentHistoryId = null;
+  goalSwapsRequest++;
+  const swapsCard = document.getElementById("goal-swaps-card");
+  if (swapsCard) swapsCard.classList.add("hidden");
+  const planStatus = document.getElementById("plan-add-status");
+  if (planStatus) planStatus.innerText = "";
   [valCalEl, valProtEl, valCarbEl, valFatEl].forEach(el => { el.innerText = "--"; });
   [pctCalEl, pctProtEl, pctCarbEl, pctFatEl].forEach(el => { el.innerText = "--% ngày"; });
   calorieProgress.style.width = "0%";
@@ -904,7 +919,8 @@ function clearAnalysisView() {
 }
 
 async function analyzeRecipe(recipePayload) {
-  if (!baseServingsByRecipe.has(recipePayload)) baseServingsByRecipe.set(recipePayload, currentSelectedServing);
+  // Ingredient amounts on the page are for the recipe's own yield: that is the base for scaling.
+  if (!baseServingsByRecipe.has(recipePayload)) baseServingsByRecipe.set(recipePayload, Number(recipePayload.servings) || 1);
   // A serving change re-analyses the recipe on screen; anything else starts clean.
   const sameRecipe = currentAnalysisData && currentAnalysisData.__payload === recipePayload;
   if (!sameRecipe) clearAnalysisView();
@@ -956,6 +972,7 @@ function reAnalyzeServing() {
 function renderAnalysisResult(data) {
   currentAnalysisData = data;
   currentRecipeId = data.recipe_id;
+  currentHistoryId = data.history_id || null;
   recipeNameEl.innerText = data.name;
 
   const nut = data.nutrition.per_serving;
@@ -1006,9 +1023,169 @@ function renderAnalysisResult(data) {
     mealLogStatus.innerText = "";
   }
 
+  const planStatus = document.getElementById("plan-add-status");
+  if (planStatus) planStatus.innerText = "";
+  loadGoalSwaps();
+
   // If substitutions drawer is active, refresh it
   if (substitutionsDrawer && !substitutionsDrawer.classList.contains("hidden")) {
     loadSubstitutionsAndShopping();
+  }
+}
+
+// ------------------------------------------------------- goal-based swaps
+// "Đổi A sang B giảm 120 kcal, điểm tăng từ 62 lên 78": every number comes from
+// the server, which re-scores the recipe with the same formula as the analysis.
+function localIsoDate(d) {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function fmtSigned(n, unit) {
+  const v = Math.round(Number(n) || 0);
+  return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + (unit ? " " + unit : "");
+}
+
+async function loadGoalSwaps() {
+  const card = document.getElementById("goal-swaps-card");
+  const list = document.getElementById("goal-swaps-list");
+  if (!card || !list || !currentRecipeId) return;
+  const ticket = ++goalSwapsRequest;
+  card.classList.remove("hidden");
+  list.innerHTML = '<div class="goal-swaps-empty">⏳ Đang tính các phương án đổi nguyên liệu...</div>';
+  document.getElementById("goal-swaps-combined").classList.add("hidden");
+  try {
+    const res = await apiFetch(`${API_BASE}/recipes/${currentRecipeId}/goal-swaps`);
+    if (ticket !== goalSwapsRequest) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (ticket !== goalSwapsRequest) return;
+    renderGoalSwaps(data);
+  } catch (e) {
+    if (ticket !== goalSwapsRequest) return;
+    list.innerHTML = '<div class="goal-swaps-empty">⚠️ Chưa tính được gợi ý đổi nguyên liệu lúc này.</div>';
+  }
+}
+
+function swapChips(s, kind) {
+  const d = s.per_serving_delta || {};
+  const chips = [];
+  const kcal = Math.round(d.calories || 0);
+  if (kcal !== 0) {
+    const good = kind === "gain" ? kcal > 0 : kcal < 0;
+    chips.push(`<span class="goal-chip ${good ? "good" : "neutral"}">${esc(fmtSigned(kcal, "kcal"))}/phần</span>`);
+  }
+  const prot = Math.round(d.protein_g || 0);
+  if (prot !== 0) {
+    chips.push(`<span class="goal-chip ${prot > 0 ? "good" : "neutral"}">${esc(fmtSigned(prot, "g"))} đạm</span>`);
+  }
+  const fat = Math.round(d.fat_g || 0);
+  if (fat !== 0) {
+    chips.push(`<span class="goal-chip ${fat < 0 ? "good" : "neutral"}">${esc(fmtSigned(fat, "g"))} béo</span>`);
+  }
+  const sb = Math.round(s.score_before), sa = Math.round(s.score_after);
+  chips.push(`<span class="goal-chip score">Điểm ${sb} → ${sa}${sa > sb ? " (" + esc(fmtSigned(sa - sb)) + ")" : ""}</span>`);
+  return chips.join("");
+}
+
+function renderGoalSwaps(r) {
+  const list = document.getElementById("goal-swaps-list");
+  const goalEl = document.getElementById("goal-swaps-goal");
+  const combinedEl = document.getElementById("goal-swaps-combined");
+  if (goalEl) goalEl.textContent = r.goal_vi ? `· ${r.goal_vi.toUpperCase()}` : "";
+  const swaps = r.swaps || [];
+  // When one serving is far off the 20-35 % a meal should be, the amount eaten is what moves
+  // the score, not any single ingredient: that suggestion goes first.
+  const p = r.portion;
+  const portionHtml = p ? `
+    <div class="goal-swap goal-portion">
+      <div class="goal-swap-flow">
+        <span class="from">${esc(fmtServ(p.servings_from))} phần</span>
+        <span class="arrow">➜</span>
+        <span class="to">${esc(fmtServ(p.servings_to))} phần</span>
+        <button type="button" class="btn btn-outline btn-sm goal-portion-apply" data-servings="${esc(p.servings_to)}">Áp dụng</button>
+      </div>
+      <div class="goal-swap-chips">
+        <span class="goal-chip ${(p.delta.calories < 0) === (r.goal_kind !== "gain") ? "good" : "neutral"}">${esc(fmtSigned(p.delta.calories, "kcal"))}</span>
+        <span class="goal-chip score">Điểm ${Math.round(p.score_before)} → ${Math.round(p.score_after)} (${esc(fmtSigned(p.score_after - p.score_before))})</span>
+      </div>
+      <div class="goal-swap-why"><b>${esc(p.headline)}.</b></div>
+    </div>` : "";
+  const noteHtml = r.score_note ? `<div class="goal-swaps-explain">ℹ️ ${esc(r.score_note)}</div>` : "";
+  if (!swaps.length) {
+    list.innerHTML = portionHtml + noteHtml + (p ? "" : `<div class="goal-swaps-empty">✅ Không có phương án đổi nguyên liệu nào giúp món này hợp mục tiêu ${esc(r.goal_vi || "")} hơn. Điểm hiện tại ${Math.round(r.score_before)}/100.</div>`);
+    combinedEl.classList.add("hidden");
+    bindPortionApply(list);
+    return;
+  }
+  // Swaps that only count once the portion is right are labelled as such.
+  const basisHtml = r.swaps_basis_servings
+    ? `<div class="goal-swaps-basis">Sau khi ăn ${esc(fmtServ(r.swaps_basis_servings))} phần, đổi thêm để tăng điểm:</div>` : "";
+  list.innerHTML = portionHtml + noteHtml + basisHtml + swaps.slice(0, 3).map(s => `
+    <div class="goal-swap">
+      <div class="goal-swap-flow">
+        <span class="from">${esc(s.original_name)}</span>
+        <span class="arrow">➜</span>
+        <span class="to">${esc(s.substitute_name)}</span>
+        <span class="goal-swap-why">(${esc(Math.round(s.amount_g))} g${s.amount_estimated ? ", ước lượng" : ""})</span>
+      </div>
+      <div class="goal-swap-chips">${swapChips(s, r.goal_kind)}</div>
+      <div class="goal-swap-why"><b>${esc(s.headline)}.</b>${s.why && s.why.length ? " " + esc(s.why.join("; ")) : ""}</div>
+    </div>`).join("");
+  bindPortionApply(list);
+  const c = r.combined;
+  if (c) {
+    const kcal = Math.round((c.per_serving_delta || {}).calories || 0);
+    combinedEl.innerHTML = `🔁 Đổi cùng lúc ${esc((c.applied_names || []).join(" và "))}: <b>${esc(fmtSigned(kcal, "kcal"))}/phần</b>, điểm <b>${Math.round(r.score_before)} → ${Math.round(c.score_after)}</b> (${esc(c.tier_after)}).`;
+    combinedEl.classList.remove("hidden");
+  } else {
+    combinedEl.classList.add("hidden");
+  }
+}
+
+function fmtServ(n) {
+  return String(Number(n)).replace(".", ",");
+}
+
+function bindPortionApply(list) {
+  const btn = list.querySelector(".goal-portion-apply");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    currentSelectedServing = Number(btn.dataset.servings) || currentSelectedServing;
+    if (servingValEl) servingValEl.innerText = currentSelectedServing;
+    reAnalyzeServing();
+  });
+}
+
+// ------------------------------------------------------- weekly plan
+async function handleAddToPlan() {
+  const statusEl = document.getElementById("plan-add-status");
+  const dateEl = document.getElementById("plan-date-input");
+  const btn = document.getElementById("btn-add-to-plan");
+  const show = (text, color) => { if (statusEl) { statusEl.innerText = text; statusEl.style.color = color; } };
+  if (!currentHistoryId) { show("⚠️ Chưa có công thức món ăn nào được phân tích.", "#F87171"); return; }
+  const day = (dateEl && dateEl.value) || localIsoDate(new Date());
+  if (btn) btn.disabled = true;
+  show("⏳ Đang thêm vào kế hoạch...", "#818CF8");
+  try {
+    const res = await apiFetch(`${API_BASE}/me/meal-plan/entries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        date: day,
+        meal_type: mealTypeSelect ? mealTypeSelect.value : "lunch",
+        history_id: currentHistoryId,
+        servings: currentSelectedServing
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Không thêm được vào kế hoạch");
+    const [, m, d] = day.split("-");
+    show(`✅ Đã thêm “${data.recipe_name}” (${Math.round(data.calories)} kcal) vào ${String(data.meal_vi).toLowerCase()} ngày ${d}/${m}. Xem ở 🗂️ Dữ liệu → Kế hoạch tuần.`, "#10B981");
+    try { chrome.storage.local.set({ data_changed_at: Date.now() }); } catch (e) { /* not in the extension */ }
+  } catch (err) {
+    show(`⚠️ ${err.message}`, "#F87171");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 

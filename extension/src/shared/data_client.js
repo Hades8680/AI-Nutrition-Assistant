@@ -184,6 +184,8 @@
         recipes: {
           // body: {servings, meal_type: breakfast|lunch|dinner|snack, date_str: "YYYY-MM-DD"}
           logMeal: function (recipeId, body) { return ai("POST", "/recipes/" + encodeURIComponent(recipeId) + "/log-meal", { json: body }); },
+          // Swaps toward the person's goal, each with per-serving deltas and the re-computed score.
+          goalSwaps: function (recipeId) { return ai("GET", "/recipes/" + encodeURIComponent(recipeId) + "/goal-swaps"); },
           // Recipes = analyses grouped by page; params {q, tag, favorite, sort, limit, offset}
           list: function (params, signal) { return ai("GET", "/me/recipes", { query: params, signal: signal }); },
           // body {key, favorite?, tags?, note?}; fields left out are unchanged
@@ -198,6 +200,19 @@
           forgetMacrosMeal: function (mealId, keepalive) {
             return ai("DELETE", "/me/eaten/by-macros-meal/" + encodeURIComponent(mealId), { keepalive: keepalive });
           }
+        },
+        // "Kế hoạch tuần": planned meals Monday-Sunday. start = any day of the week (YYYY-MM-DD).
+        mealPlan: {
+          // today: the person's own date (the server runs on UTC).
+          week: function (start, today) { return ai("GET", "/me/meal-plan", { query: { start: start, today: today } }); },
+          recipes: function (q) { return ai("GET", "/me/meal-plan/recipes", { query: { q: q } }); },
+          // body {date, meal_type, recipe_key | history_id, servings}
+          add: function (body) { return ai("POST", "/me/meal-plan/entries", { json: body }); },
+          update: function (id, body) { return ai("PATCH", "/me/meal-plan/entries/" + encodeURIComponent(id), { json: body }); },
+          remove: function (id, keepalive) { return ai("DELETE", "/me/meal-plan/entries/" + encodeURIComponent(id), { keepalive: keepalive }); },
+          clearWeek: function (start) { return ai("DELETE", "/me/meal-plan", { query: { start: start } }); },
+          // body {start, meal_types[], overwrite}
+          generate: function (body) { return ai("POST", "/me/meal-plan/generate", { json: body }); }
         },
         summary: function () { return ai("GET", "/me/data/summary"); },
         exportData: function () { return ai("GET", "/me/data/export"); },

@@ -88,4 +88,36 @@ textarea { resize: vertical; }
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; }
 .detail { background: var(--bg); border-radius: 8px; padding: 10px 14px; margin: 6px 0 10px; }
 @media (max-width: 640px) { .top, .banner { padding-left: 12px; padding-right: 12px; } th:nth-child(n+5), td:nth-child(n+5) { display: none; } }
+/* Goal swaps */
+.swap-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
+.swap { border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 8px; padding: 8px 12px; background: var(--card); }
+.swap-from { text-decoration: line-through; color: var(--muted); }
+.swap-to { color: var(--primary); }
+.tag.score { color: var(--focus); border-color: var(--focus); }
+.swap-portion { border-left-color: var(--focus); margin: 6px 0; }
+.swap-note { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+.swap-combined { background: var(--card); border: 1px dashed var(--primary); border-radius: 8px; padding: 6px 12px; }
+/* Weekly plan */
+.check { display: inline-flex; gap: 4px; align-items: center; margin: 0 6px 0 0; font-weight: 500; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+@media (min-width: 1060px) { .plan-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } #app:has(.plan-grid) { max-width: 1500px; } }
+.plan-day { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-width: 0; }
+.plan-day.status-on { border-top-color: var(--ok); } .plan-day.status-over { border-top-color: var(--danger); } .plan-day.status-under { border-top-color: #d49b00; }
+.plan-day.today { box-shadow: 0 0 0 2px var(--focus); }
+.plan-day.past { opacity: .8; }
+.plan-day-head { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.plan-day-body { padding: 4px 10px; flex: 1; }
+.plan-day-foot { padding: 8px 10px; border-top: 1px solid var(--line); }
+.plan-day.status-on .plan-status { color: var(--ok); font-weight: 600; } .plan-day.status-over .plan-status { color: var(--danger); font-weight: 600; }
+.plan-slot { padding: 6px 0; border-bottom: 1px dashed var(--line); } .plan-slot:last-child { border-bottom: 0; }
+.plan-slot-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.plan-entry { padding: 4px 0; overflow-wrap: anywhere; }
+.plan-entry.eaten .plan-entry-name { color: var(--ok); }
+.plan-entry.extra { border-left: 3px solid var(--ok); padding-left: 6px; }
+.plan-eaten-total { margin-top: 4px; color: var(--ok); font-weight: 600; }
+.plan-entry-name { font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.plan-servings { padding: 1px 4px; font-size: 12px; }
+.plan-picker { background: var(--bg); border-radius: 6px; padding: 6px; margin-top: 4px; }
+.plan-picker select { width: 100%; font-size: 13px; }
+.plan-entry .swaps { font-size: 13px; }
 [hidden] { display: none !important; }

@@ -1,6 +1,6 @@
 # AI Personalized Nutrition & Recipe Assistant
 
-Hệ thống trợ lý dinh dưỡng và công thức nấu ăn cá nhân hóa thông minh, kết nối trực tiếp nền tảng theo dõi thể hình & dinh dưỡng mã nguồn mở (**[Macros Calculator](https://github.com/Abdulla1x/Macros-Calculator)**), máy tính dinh dưỡng định lượng khoa học (**Mifflin-St Jeor, TDEE, Calorie Banking**), trí tuệ nhân tạo (**OpenAI GPT / LLM**) và tiện ích mở rộng trình duyệt (**Chrome Extension Manifest V3**).
+Hệ thống trợ lý dinh dưỡng và công thức nấu ăn cá nhân hóa thông minh, kết nối trực tiếp nền tảng theo dõi thể hình & dinh dưỡng mã nguồn mở (**[Macros Calculator](https://github.com/Abdulla1x/Macros-Calculator)**), máy tính dinh dưỡng định lượng khoa học (**Mifflin-St Jeor, TDEE**), trí tuệ nhân tạo (**Google Gemini & OpenAI-compatible LLM**) và tiện ích mở rộng trình duyệt (**Chrome Extension Manifest V3**).
 
 ---
 
@@ -23,7 +23,7 @@ Hệ thống trợ lý dinh dưỡng và công thức nấu ăn cá nhân hóa t
  │  ├────────────────────────┤  ├──────────────────────┤  │
  │  │ User Profile Service   │  │ Nutrition Engine     │  │
  │  ├────────────────────────┤  ├──────────────────────┤  │
- │  │ Deterministic Calc     │  │ OpenAI AI Service    │  │
+ │  │ Deterministic Calc     │  │ Gemini / LLM Service │  │
  │  ├────────────────────────┤  ├──────────────────────┤  │
  │  │ Compatibility (0-100)  │  │ Export (JSON & CSV)  │  │
  │  └────────────────────────┘  └──────────────────────┘  │
@@ -56,10 +56,10 @@ Hệ thống trợ lý dinh dưỡng và công thức nấu ăn cá nhân hóa t
 ---
 
 ## 3. Solution (Giải Pháp Của Dự Án)
-1. **Tự động nhận diện công thức**: Chrome Extension tự động trích xuất thông tin nguyên liệu và hướng dẫn nấu từ trang web qua đa tầng: `JSON-LD Schema.org` ➔ `Microdata` ➔ `Heuristic DOM` ➔ `AI Fallback`.
+1. **Tự động nhận diện công thức**: Chrome Extension tự động trích xuất thông tin nguyên liệu và hướng dẫn nấu từ trang web qua đa tầng: `JSON-LD Schema.org` ➔ `recipe-scrapers (Schema/Microdata)` ➔ `Heuristic DOM` ➔ `Gemini AI Fallback`. Hỗ trợ **bài viết nhiều món** (ví dụ "Top 5 món giảm cân"): extension liệt kê toàn bộ món để người dùng chọn.
 2. **Kế thừa nguồn dữ liệu từ Macros-Calculator**: Sử dụng nền tảng mã nguồn mở Macros Calculator làm nguồn dữ liệu chuẩn cho hồ sơ người dùng, chỉ số TDEE/Macro mục tiêu và thư viện thực phẩm.
 3. **Tính toán dinh dưỡng tất định (Deterministic Calculation)**: Mọi con số calo, protein, carbs, fat đều được tính toán 100% bằng code toán học từ cơ sở dữ liệu thực phẩm chuẩn hóa và USDA FoodData Central.
-4. **AI chỉ diễn giải và tư vấn**: OpenAI API chỉ nhận dữ liệu đã được tính toán sẵn và hồ sơ người dùng để sinh ra nhận xét tiếng Việt tự nhiên và gợi ý điều chỉnh nguyên liệu, **tuyệt đối không tự tính số liệu**.
+4. **AI chỉ diễn giải và tư vấn**: LLM (Gemini / OpenAI-compatible) chỉ nhận dữ liệu đã được tính toán sẵn và hồ sơ người dùng để sinh ra nhận xét tiếng Việt tự nhiên và gợi ý điều chỉnh nguyên liệu, **tuyệt đối không tự tính số liệu**.
 5. **Việt hóa toàn diện mức độ phù hợp**: Thang điểm 0–100 với 5 cấp độ rõ ràng: *Không phù hợp, Ít phù hợp, Khá phù hợp, Phù hợp, Rất phù hợp*.
 6. **Xuất báo cáo đa định dạng**: Hỗ trợ xuất JSON chuẩn cấu trúc và CSV mã hóa UTF-8 BOM mở trực tiếp trên Excel/Google Sheets không lỗi font.
 
@@ -79,16 +79,25 @@ Middleware được xây dựng trên nền tảng **FastAPI (Python 3.10+)**, l
 - `app/services/macros_calculator/`: Client và Provider tích hợp với Macros Calculator API.
 - `app/services/nutrition_calculator.py`: Máy tính khoa học BMR, TDEE, Calorie/Macro Targets và Chấm điểm phù hợp.
 - `app/services/nutrition_provider.py`: Cung cấp dữ liệu dinh dưỡng nguyên liệu (Composite Provider: Internal DB + Macros Calculator + USDA API).
-- `app/services/recipe_extractor.py`: Bộ bóc tách công thức đa tầng (JSON-LD -> DOM Heuristics).
-- `app/services/ai_service.py`: Tích hợp OpenAI GPT với prompt ràng buộc dữ liệu chặt chẽ và cơ chế fallback thông minh.
+- `app/services/recipe_extractor.py`: Bộ bóc tách công thức đa tầng (JSON-LD -> recipe-scrapers -> DOM Heuristics).
+- `app/services/gemini_nutrition_service.py`: Gọi Google Gemini (ưu tiên) hoặc OpenAI-compatible (dự phòng) để phân tích/ước lượng dinh dưỡng nguyên liệu khó; có bộ heuristic tiếng Việt khi không có key.
+- `app/services/ai_service.py`: Gọi LLM (endpoint `chat/completions` kiểu OpenAI) để diễn giải kết quả, chuẩn hóa tên nguyên liệu và gợi ý thay thế (`generate_smart_substitutions`), với prompt ràng buộc dữ liệu chặt chẽ và cơ chế fallback tất định.
+- `app/services/account_sync.py`: Khi khởi động, đọc `macros.db` của Macros Calculator để đồng bộ tài khoản (hash mật khẩu Argon2id) và hồ sơ; đồng bộ ngược người dùng đăng ký mới.
 - `app/services/export_service.py`: Xử lý sinh file JSON và CSV UTF-8 BOM chuẩn hóa.
 
 ---
 
 ## 6. Browser Extension (Tiện Ích Mở Rộng Trình Duyệt)
-- Xây dựng theo tiêu chuẩn **Chrome Manifest V3**.
+- Xây dựng theo tiêu chuẩn **Chrome Manifest V3** (phiên bản `1.2.0`).
+- **Nhận diện nhiều món ăn (Multi-Recipe)**: Quét JSON-LD (mảng, `@graph`, nhiều thẻ script) và các tiêu đề `H2–H4` đánh số món; thanh chọn món (dropdown) trong popup, đổi món là phân tích lại ngay.
+- **Chrome Side Panel**: Nút **📌 Ghim** đưa giao diện sang thanh bên, không bị tự đóng khi cuộn/click trang web.
+- **Menu chuột phải**: Bôi đen đoạn nguyên liệu → *"Phân tích dinh dưỡng với AI Nutrition"*.
+- **Widget nổi & Badge**: Hiện `🥗 AI Nutrition: Phát hiện N món ăn` trên trang và số món trên icon extension.
 - **Popup UI**: Thiết kế hiện đại (Dark mode cao cấp, Glassmorphism, Macro color cards, Circular Score Gauge).
 - **Bộ điều chỉnh Serving trực quan**: Nút `[-]` và `[+]` cho phép người dùng thay đổi số lượng khẩu phần ăn (0.5x, 1x, 1.5x, 2x...), hệ thống tự động tính toán lại dinh dưỡng và mức độ phù hợp tức thì.
+- **Ghi bữa ăn 1 click (Log Meal)**: Chọn bữa (sáng/trưa/tối/phụ) và đẩy món sang nhật ký của Macros Calculator.
+- **Đi chợ & Thay thế nguyên liệu**: Gợi ý nguyên liệu lành mạnh hơn (giảm calo) và danh sách đi chợ tự nhân theo khẩu phần, có nút sao chép.
+- **Lịch sử & Xuất file**: Xem/xóa lịch sử phân tích, xuất JSON/CSV.
 - **Drawer Form Profile**: Cho phép người dùng cập nhật nhanh các chỉ số sức khỏe, mức độ vận động và mục tiêu dinh dưỡng ngay trong extension.
 
 ---
@@ -126,11 +135,13 @@ Mọi công thức được tính toán hoàn toàn trong Backend:
    - **Giảm cân nhanh**: Thâm hụt 750 kcal/ngày (~0.75 kg/tuần).
    - **Duy trì cân nặng**: Nạp bằng TDEE.
    - **Tăng cân chậm / vừa**: Thặng dư 250 - 500 kcal/ngày.
-   - **Tăng cơ**: Thặng dư 300 kcal/ngày + Protein cao ($2.0 - 2.2\text{g}/\text{kg}$ thể trọng).
+   - **Tăng cơ**: Thặng dư 300 kcal/ngày + Protein cao ($2.0\text{g}/\text{kg}$ thể trọng).
+   - **Ngưỡng an toàn**: Mục tiêu calo hằng ngày không thấp hơn 1500 kcal (nam) / 1200 kcal (nữ).
 
 ---
 
-## 9. OpenAI Integration & Constraints (Tích Hợp AI & Ràng Buộc)
+## 9. LLM Integration & Constraints (Tích Hợp AI & Ràng Buộc)
+- **Nhà cung cấp**: Google Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL`) được ưu tiên cho phân tích nguyên liệu; endpoint tương thích OpenAI (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `AI_MODEL`) dùng cho diễn giải/gợi ý và làm dự phòng.
 - **QUY TẮC BẢO MẬT & ĐỘC LẬP**:
   - API Key chỉ lưu trong file `.env` phía backend, không để lộ trên client extension.
   - **AI TUYỆT ĐỐI KHÔNG TỰ TÍNH CALORIES/MACROS**: Toàn bộ số liệu calo, protein, carbs, fat, tỷ lệ % và điểm số đều do Backend tính sẵn và truyền vào prompt.
@@ -162,23 +173,53 @@ Mọi công thức được tính toán hoàn toàn trong Backend:
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
 | `GET` | `/health` | Kiểm tra tình trạng hoạt động của hệ thống |
-| `POST` | `/api/auth/register` | Đăng ký tài khoản người dùng mới |
-| `POST` | `/api/auth/login` | Đăng nhập và nhận JWT Access Token |
+| — | *(không có đăng nhập/đăng ký)* | Tài khoản nằm ở **Macros Calculator** (`POST :8001/api/auth/login|signup`). Gửi token nhận được tới các endpoint dưới đây dưới dạng `Authorization: Bearer ...` |
 | `GET` | `/api/users/metadata/activity-levels` | Lấy danh mục 5 mức vận động kèm hệ số và mô tả tiếng Việt |
 | `GET` | `/api/users/metadata/goals` | Lấy danh mục mục tiêu dinh dưỡng kèm giải thích |
+| `GET` | `/api/users/me` | Lấy thông tin tài khoản hiện tại |
 | `GET` | `/api/users/me/profile` | Lấy hồ sơ cá nhân của người dùng hiện tại |
 | `PUT` | `/api/users/me/profile` | Cập nhật hồ sơ cá nhân và tự động tính lại mục tiêu |
-| `POST` | `/api/users/sync-macros-calculator` | Đồng bộ hồ sơ & mục tiêu dinh dưỡng từ Macros Calculator |
+| `POST` | `/api/users/import` | Nhập hồ sơ người dùng từ dữ liệu bên ngoài |
+| `POST` | `/api/recipes/{id}/substitution-agent` | Gợi ý nguyên liệu thay thế đã kiểm tra an toàn theo hồ sơ (dị ứng, bệnh lý, kiêng khem) |
 | `GET` | `/api/users/me/nutrition-profile` | Lấy các chỉ số BMR, TDEE và mục tiêu Macro |
+| `GET` | `/api/users/{user_id}/nutrition-profile` | Lấy chỉ số dinh dưỡng theo user id |
 | `POST` | `/api/recipes/analyze` | Phân tích công thức món ăn & sinh phân tích cá nhân hóa |
-| `GET` | `/api/recipes/me` | Lấy lịch sử các món ăn đã được phân tích |
-| `GET` | `/api/recipes/{id}/export?format=json\|csv` | Xuất dữ liệu công thức và đánh giá cá nhân |
+| `GET` | `/api/recipes/me` hoặc `/api/recipes/history` | Lấy lịch sử các món ăn đã được phân tích |
+| `DELETE` | `/api/recipes/history/{history_id}` | Xóa một món khỏi lịch sử |
+| `DELETE` | `/api/recipes/history` | Xóa toàn bộ lịch sử phân tích |
+| `GET` | `/api/recipes/{id}` | Xem chi tiết một công thức đã lưu |
+| `GET` | `/api/recipes/{id}/export?format=json` hoặc `csv` | Xuất dữ liệu công thức và đánh giá cá nhân |
+| `POST` | `/api/recipes/{id}/log-meal` | Ghi bữa ăn (theo khẩu phần, loại bữa, ngày) sang Macros Calculator |
+| `GET` | `/api/recipes/{id}/substitutions` | Gợi ý nguyên liệu thay thế lành mạnh hơn |
+| `POST` | `/api/ai/normalize-ingredients` | Chuẩn hóa tên nguyên liệu bằng AI |
+| `POST` | `/api/ai/explain-analysis` | Sinh lời giải thích từ số liệu đã tính sẵn |
 
 ---
 
 ## 13. Installation & Setup (Hướng Dẫn Cài Đặt)
 
-### Bước 1: Cài đặt và Chạy Backend
+### Cổng & Địa Chỉ Dịch Vụ Trong Hệ Thống:
+| Thành phần | Địa chỉ truy cập | Ghi chú |
+| :--- | :--- | :--- |
+| **Macros Calculator Frontend** | **`http://localhost:5173`** | Giao diện Web theo dõi dinh dưỡng, cân nặng & macros |
+| **Macros Calculator Backend** | **`http://localhost:8001/docs`** | API Swagger nền tảng nguồn |
+| **AI Nutrition Assistant Backend**| **`http://localhost:8000/docs`** | API Swagger Middleware & AI Engine |
+| **Chrome Extension** | `chrome://extensions/` | Load unpacked từ thư mục `extension/` |
+
+### Bước 1: Khởi chạy Nền tảng nguồn Macros Calculator
+- **Backend API (Cổng 8001)**:
+  ```bash
+  cd ../Macros-Calculator-main/backend
+  python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+  ```
+- **Frontend Web App (Cổng 5173)**:
+  ```bash
+  cd ../Macros-Calculator-main/frontend
+  npm run dev
+  ```
+  Truy cập giao diện Web tại: `http://localhost:5173`.
+
+### Bước 2: Cài đặt và Khởi chạy AI Nutrition Assistant Backend (Cổng 8000)
 ```bash
 cd backend
 python -m venv venv
@@ -190,7 +231,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Bước 2: Cấu hình biến môi trường
+### Bước 3: Cấu hình biến môi trường
 Tạo file `.env` trong thư mục `backend/`:
 ```env
 PROJECT_NAME="AI Personalized Nutrition & Recipe Assistant"
@@ -202,12 +243,22 @@ DATABASE_URL="sqlite:///./nutrition_assistant.db"
 MACROS_CALCULATOR_BASE_URL="http://localhost:8001/api"
 MACROS_CALCULATOR_TOKEN=""
 
-# (Tùy chọn) OpenAI API Key để sinh nhận xét AI trực tiếp
-OPENAI_API_KEY="sk-..."
+# Tra cứu dinh dưỡng USDA (mặc định DEMO_KEY, giới hạn lượt gọi)
+USDA_API_KEY="DEMO_KEY"
+
+# Google Gemini (ưu tiên) - lấy key miễn phí tại https://aistudio.google.com/
+GEMINI_API_KEY=""
+GEMINI_MODEL="gemini-1.5-flash"
+
+# (Tùy chọn) OpenAI hoặc endpoint tương thích OpenAI để sinh nhận xét AI
+OPENAI_API_KEY=""
+OPENAI_BASE_URL="https://api.openai.com/v1"
 AI_MODEL="gpt-4o-mini"
 ```
 
-### Bước 3: Khởi chạy máy chủ Backend
+> **Lưu ý bảo mật**: Không commit file `.env` hay ghi key trực tiếp vào `docker-compose.yml`. Không có key AI nào vẫn chạy được nhờ cơ chế fallback tất định. Backend cần `argon2-cffi` (đã có trong `requirements.txt`) để đọc mật khẩu Argon2id từ Macros Calculator.
+
+Khởi chạy máy chủ AI Nutrition Assistant:
 ```bash
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
@@ -218,6 +269,10 @@ Swagger UI tài liệu API: `http://localhost:8000/docs`.
 2. Bật chế độ **Developer mode**.
 3. Bấm **Load unpacked** và chọn thư mục `extension/`.
 4. Tiện ích `AI Nutrition` sẽ xuất hiện trên thanh công cụ.
+
+### Cách khác: Chạy nhanh bằng Docker (Windows)
+`start_all.bat` khởi chạy Macros Calculator (8001, 5173) rồi chạy AI Nutrition Backend. Nếu dùng Docker (`docker-compose up -d`), `docker-compose.yml` đọc `GEMINI_API_KEY` từ biến môi trường (không lưu cứng key trong file).
+
 
 ---
 

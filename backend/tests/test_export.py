@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
+from conftest import signup_token
 
 client = TestClient(app)
 
@@ -8,9 +9,7 @@ def test_export_recipe_json_and_csv():
     # 1. Login
     email = "exportuser@example.com"
     password = "exportpassword123"
-    client.post("/api/auth/register", json={"email": email, "password": password})
-    res = client.post("/api/auth/login", json={"email": email, "password": password})
-    token = res.json()["access_token"]
+    token = signup_token(email, password)
     headers = {"Authorization": f"Bearer {token}"}
     
     # 2. Analyze a sample recipe

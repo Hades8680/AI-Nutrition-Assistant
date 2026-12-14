@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
-from app.api.auth import get_current_user
-from app.models.user import User
+from app.core.macros_auth import get_current_user, MacrosUser
+
 from app.services.ai_service import ai_service
 
 router = APIRouter(prefix="/ai", tags=["AI Services"])
@@ -27,12 +27,12 @@ class ExplainAnalysisRequest(BaseModel):
     compatibility_tier: str
 
 @router.post("/normalize-ingredients", response_model=NormalizeIngredientResponse)
-async def normalize_ingredient(req: NormalizeIngredientRequest, current_user: User = Depends(get_current_user)):
+async def normalize_ingredient(req: NormalizeIngredientRequest, current_user: MacrosUser = Depends(get_current_user)):
     normalized = await ai_service.normalize_ingredient_name(req.raw_name)
     return NormalizeIngredientResponse(raw_name=req.raw_name, normalized_name=normalized)
 
 @router.post("/explain-analysis")
-async def explain_analysis(req: ExplainAnalysisRequest, current_user: User = Depends(get_current_user)):
+async def explain_analysis(req: ExplainAnalysisRequest, current_user: MacrosUser = Depends(get_current_user)):
     result = await ai_service.generate_personalized_explanation(
         recipe_name=req.recipe_name,
         user_goal=req.user_goal,

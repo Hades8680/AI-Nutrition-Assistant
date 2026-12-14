@@ -111,7 +111,7 @@
       if (activeTab) openTab(activeTab, true);
     },
     // Pages showing server-side totals: refresh them once the delete has really happened.
-    onCommitted: function () { if (activeTab === "overview" || activeTab === "eaten") openTab(activeTab, true); }
+    onCommitted: function () { if (activeTab === "overview" || activeTab === "eaten" || activeTab === "plan") openTab(activeTab, true); }
   });
   var undoHidden = {}; // ids waiting behind the Undo bar, hidden from lists
 
@@ -175,6 +175,7 @@
     { id: "overview", label: "Tổng quan", render: renderOverview },
     { id: "profile", label: "Hồ sơ & Dị ứng", render: renderProfile },
     { id: "recipes", label: "Công thức", render: renderRecipes },
+    { id: "plan", label: "Kế hoạch tuần", render: renderPlan },
     { id: "eaten", label: "Đã ăn", render: renderEaten },
     { id: "history", label: "Lịch sử quét", render: renderHistory },
     { id: "meals", label: "Bữa ăn", render: renderMeals },
@@ -245,7 +246,11 @@
   document.addEventListener("visibilitychange", refreshIfShown);
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener(function (changes, area) {
-      if (area === "local" && changes.data_changed_at) refreshIfShown();
+      if (area !== "local" || !changes.data_changed_at) return;
+      // The plan has pickers open while the person works, so it is not redrawn on every
+      // focus change, only when something was logged or added from the popup.
+      if (me && activeTab === "plan" && document.visibilityState === "visible") openTab("plan", true);
+      else refreshIfShown();
     });
   }
 
@@ -623,6 +628,10 @@
       rows.push(h("ul", {}, ing.map(function (i) { return h("li", { text: (i.raw_text || i.name || "") + (i.calories ? " — " + fmtNum(i.calories, 0) + " kcal" : "") }); })));
     }
 
+    if (d.recipe_id && !readOnly) {
+      rows.push(h("h3", { text: "🎯 Gợi ý đổi nguyên liệu theo mục tiêu" }));
+      rows.push(goalSwapsBlock(d.recipe_id, 5));
+    }
     rows.push(logMealForm(d, readOnly));
     return h("div", { class: "detail" }, rows);
   }
@@ -661,6 +670,287 @@
       finally { btn.disabled = readOnly; }
     } }, [lab("Số phần", servings), lab("Bữa", type), lab("Ngày", date), btn]);
     return h("div", {}, [h("h3", { text: "Ghi vào nhật ký bữa ăn" }), form, msg]);
+  }
+
+  // ------------------------------------------------------- Gợi ý đổi theo mục tiêu
+  //
+  // "Đổi A sang B giảm 120 kcal, điểm tăng từ 62 lên 78": the server re-scores the
+  // recipe with the analysis' own formula, so the numbers here are never estimates.
+
+  function signed(n, unit) {
+    var v = Math.round(Number(n) || 0);
+    return (v > 0 ? "+" : v < 0 ? "−" : "±") + fmtNum(Math.abs(v), 0) + (unit ? " " + unit : "");
+  }
+
+  function swapRow(s, kind) {
+    var d = s.per_serving_delta || {};
+    var kcal = Math.round(d.calories || 0), prot = Math.round(d.protein_g || 0);
+    var sb = Math.round(s.score_before), sa = Math.round(s.score_after);
+    var kcalGood = kind === "gain" ? kcal > 0 : kcal < 0;
+    return h("li", { class: "swap" }, [
+      h("div", { class: "swap-flow" }, [
+        h("span", { class: "swap-from", text: s.original_name }), " → ",
+        h("b", { class: "swap-to", text: s.substitute_name }),
+        h("span", { class: "muted small", text: " (" + fmtNum(s.amount_g, 0) + " g" + (s.amount_estimated ? ", ước lượng" : "") + ")" })
+      ]),
+      h("div", { class: "chips" }, [
+        kcal ? h("span", { class: "tag " + (kcalGood ? "ok" : ""), text: signed(kcal, "kcal") + "/phần" }) : null,
+        prot ? h("span", { class: "tag " + (prot > 0 ? "ok" : ""), text: signed(prot, "g") + " đạm" }) : null,
+        h("span", { class: "tag score", text: "Điểm " + sb + " → " + sa + (sa > sb ? " (" + signed(sa - sb) + ")" : "") })
+      ]),
+      h("div", { class: "small" }, [h("b", { text: s.headline + "." }), (s.why && s.why.length ? " " + s.why.join("; ") : "")])
+    ]);
+  }
+
+  /** A block that loads and lists the goal swaps for one analysed recipe. */
+  function goalSwapsBlock(recipeId, limit) {
+    var box = h("div", { class: "swaps" }, [h("p", { class: "muted", text: "Đang tính các phương án đổi nguyên liệu…" })]);
+    client.ai.recipes.goalSwaps(recipeId).then(function (r) {
+      clear(box);
+      var swaps = (r.swaps || []).slice(0, limit || 5);
+      var p = r.portion;
+      if (p) {
+        box.appendChild(h("div", { class: "swap swap-portion" }, [
+          h("div", { class: "swap-flow" }, [h("span", { class: "swap-from", text: fmtNum(p.servings_from) + " phần" }), " → ",
+            h("b", { class: "swap-to", text: fmtNum(p.servings_to) + " phần" })]),
+          h("div", { class: "chips" }, [h("span", { class: "tag", text: signed(p.delta.calories, "kcal") }),
+            h("span", { class: "tag score", text: "Điểm " + Math.round(p.score_before) + " → " + Math.round(p.score_after) + " (" + signed(p.score_after - p.score_before) + ")" })]),
+          h("div", { class: "small" }, [h("b", { text: p.headline + "." })])
+        ]));
+      }
+      if (r.score_note) box.appendChild(h("p", { class: "swap-note", text: "ℹ️ " + r.score_note }));
+      if (r.swaps_basis_servings && swaps.length) {
+        box.appendChild(h("p", { class: "small" }, [h("b", { text: "Sau khi ăn " + fmtNum(r.swaps_basis_servings) + " phần, đổi thêm để tăng điểm:" })]));
+      }
+      if (!swaps.length && p) return;
+      if (!swaps.length) {
+        box.appendChild(h("p", { class: "muted", text: "Không có phương án đổi nguyên liệu nào giúp món này hợp mục tiêu " + r.goal_vi + " hơn (điểm hiện tại " + Math.round(r.score_before) + "/100)." }));
+        return;
+      }
+      box.appendChild(h("ul", { class: "swap-list" }, swaps.map(function (s) { return swapRow(s, r.goal_kind); })));
+      if (r.combined) {
+        box.appendChild(h("p", { class: "swap-combined" }, ["Đổi cùng lúc " + (r.combined.applied_names || []).join(" và ") + ": ",
+          h("b", { text: signed(r.combined.per_serving_delta.calories, "kcal") + "/phần" }), ", điểm ",
+          h("b", { text: Math.round(r.score_before) + " → " + Math.round(r.combined.score_after) }), " (" + r.combined.tier_after + ")."]));
+      }
+      box.appendChild(h("p", { class: "muted small", text: "Mục tiêu: " + r.goal_vi + ". Tính cho khẩu phần đã phân tích; chỉ gợi ý thực phẩm an toàn với hồ sơ của bạn." }));
+    }, function (e) {
+      clear(box);
+      box.appendChild(h("p", { class: "error", text: e.message || "Không tính được gợi ý." }));
+    });
+    return box;
+  }
+
+  // ------------------------------------------------------------- Kế hoạch tuần
+  //
+  // Monday-to-Sunday grid of the person's own recipes. Each day is measured against
+  // the daily calorie target from Macros. Logging a planned meal goes through the
+  // usual "Ghi vào bữa ăn", and "đã ăn" is read back from those logs.
+
+  var planState = { start: "", mealTypes: { breakfast: true, lunch: true, dinner: true, snack: false } };
+  var planRecipes = null; // picker list, loaded once per render
+  var MEAL_LABEL = { breakfast: "Sáng", lunch: "Trưa", dinner: "Tối", snack: "Phụ" };
+  var STATUS_LABEL = { on: "Đạt mục tiêu", under: "Thiếu", over: "Vượt", empty: "Chưa có món" };
+
+  function isoAdd(iso, days) {
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function dm(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
+
+  async function renderPlan() {
+    if (!planState.start) planState.start = todayIso();
+    var res = await cached("plan:" + planState.start, function () { return client.ai.mealPlan.week(planState.start, todayIso()); });
+    var w = res.value, readOnly = res.stale;
+    planState.start = w.week_start;
+    planRecipes = null;
+    var t = w.targets, sm = w.summary;
+
+    var nav = h("div", { class: "row" }, [
+      h("button", { class: "btn", type: "button", text: "← Tuần trước", onclick: function () { planState.start = isoAdd(w.week_start, -7); openTab("plan"); } }),
+      h("button", { class: "btn", type: "button", text: "Tuần này", onclick: function () { planState.start = todayIso(); openTab("plan"); } }),
+      h("button", { class: "btn", type: "button", text: "Tuần sau →", onclick: function () { planState.start = isoAdd(w.week_start, 7); openTab("plan"); } }),
+      h("b", { text: "Tuần " + dm(w.week_start) + " – " + dm(w.week_end) + "/" + w.week_end.slice(0, 4) })
+    ]);
+
+    var stats = h("div", { class: "grid" }, [
+      stat(sm.entries, "món trong kế hoạch"),
+      stat(sm.days_on_target + "/7", "ngày đạt mục tiêu calo (±10%)"),
+      stat(fmtNum(sm.avg_calories, 0) + " / " + fmtNum(t.daily_calories, 0), "kcal TB mỗi ngày có món / mục tiêu"),
+      stat(fmtNum(sm.avg_protein, 0) + " / " + fmtNum(t.protein_g, 0) + " g", "đạm TB / mục tiêu"),
+      stat(sm.avg_score == null ? "—" : fmtNum(sm.avg_score, 0), "điểm phù hợp TB"),
+      stat(sm.eaten + "/" + sm.entries, "món trong kế hoạch đã ăn"),
+      stat(sm.logged || 0, "bữa đã ghi ăn trong tuần" + (sm.eaten_unplanned ? " (" + sm.eaten_unplanned + " ngoài kế hoạch)" : ""))
+    ]);
+
+    var typeBoxes = ["breakfast", "lunch", "dinner", "snack"].map(function (m) {
+      var id = "plan-mt-" + m;
+      return h("label", { class: "check", for: id }, [h("input", { type: "checkbox", id: id, checked: planState.mealTypes[m],
+        onchange: function (e) { planState.mealTypes[m] = e.target.checked; } }), " " + MEAL_LABEL[m]]);
+    });
+    function chosenTypes() { return Object.keys(planState.mealTypes).filter(function (k) { return planState.mealTypes[k]; }); }
+    async function generate(overwrite) {
+      var types = chosenTypes();
+      if (!types.length) { toast("Chọn ít nhất một bữa.", true); return; }
+      if (overwrite) {
+        var ok = await ConfirmDialog.ask({ title: "Lập lại kế hoạch tuần " + dm(w.week_start) + " – " + dm(w.week_end) + "?",
+          message: "Các món đã lên kế hoạch từ hôm nay đến hết tuần sẽ bị thay bằng gợi ý mới. Ngày đã qua giữ nguyên.",
+          confirmLabel: "Lập lại", cancelLabel: "Thôi" });
+        if (!ok.ok) return;
+      }
+      try {
+        var r = await client.ai.mealPlan.generate({ start: w.week_start, meal_types: types, overwrite: !!overwrite, today: todayIso() });
+        toast(r.added ? "Đã thêm " + r.added + " món vào kế hoạch." : "Không còn ô trống nào để điền (ngày đã qua được giữ nguyên).");
+        openTab("plan", true);
+      } catch (e) { fail(e); }
+    }
+    var tools = h("div", { class: "card plan-tools" }, [
+      h("h3", { text: "Tự lập kế hoạch từ công thức của bạn" }),
+      h("p", { class: "muted small", text: "Chọn món điểm cao, chỉnh số phần để mỗi ngày gần " + fmtNum(t.daily_calories, 0)
+        + " kcal (mục tiêu " + t.goal_vi + "), không lặp món trong ngày, bỏ qua món có cảnh báo dị ứng." }),
+      h("div", { class: "row" }, typeBoxes.concat([
+        h("button", { class: "btn btn-primary", type: "button", text: "Điền các ô trống", disabled: readOnly || !w.recipe_count, onclick: function () { generate(false); } }),
+        h("button", { class: "btn", type: "button", text: "Lập lại cả tuần", disabled: readOnly || !w.recipe_count, onclick: function () { generate(true); } }),
+        h("button", { class: "btn btn-danger", type: "button", text: "Xóa cả tuần", disabled: readOnly || !sm.entries, onclick: async function () {
+          var ok = await ConfirmDialog.ask({ title: "Xóa kế hoạch tuần " + dm(w.week_start) + " – " + dm(w.week_end) + "?",
+            message: "Xóa " + sm.entries + " món đã lên kế hoạch. Bữa đã ghi vào Macros không bị ảnh hưởng.", confirmLabel: "Xóa", cancelLabel: "Thôi", danger: true });
+          if (!ok.ok) return;
+          try { await client.ai.mealPlan.clearWeek(w.week_start); toast("Đã xóa kế hoạch tuần."); openTab("plan", true); } catch (e) { fail(e); }
+        } })
+      ])),
+      w.recipe_count ? null : h("p", { class: "error", text: "Bạn chưa có công thức nào. Hãy phân tích vài trang công thức bằng popup trước." })
+    ]);
+
+    var grid = h("div", { class: "plan-grid" }, w.days.map(function (d) { return planDay(d, t, readOnly); }));
+
+    return h("div", {}, [
+      h("div", { class: "card" }, [h("h2", { text: "Kế hoạch bữa ăn theo tuần" }),
+        h("p", { class: "muted", text: "Mục tiêu " + t.goal_vi + ": " + fmtNum(t.daily_calories, 0) + " kcal và " + fmtNum(t.protein_g, 0) + " g đạm mỗi ngày. Ngày xanh là đạt (±10%), đỏ là vượt." }),
+        nav, stats]),
+      tools,
+      grid
+    ]);
+  }
+
+  function planDay(d, t, readOnly) {
+    var pct = Math.min(100, d.calorie_pct || 0);
+    var body = [];
+    ["breakfast", "lunch", "dinner", "snack"].forEach(function (m) {
+      var entries = d.entries.filter(function (e) { return e.meal_type === m && !undoHidden[e.id]; });
+      var extra = (d.eaten_unplanned || []).filter(function (x) { return x.meal_type === m; });
+      if (!entries.length && !extra.length && !planState.mealTypes[m]) return;
+      body.push(h("div", { class: "plan-slot" }, [
+        h("div", { class: "plan-slot-head" }, [h("span", { text: MEAL_LABEL[m] }),
+          readOnly ? null : h("button", { class: "btn-link small", type: "button", text: "+ Thêm", "aria-label": "Thêm món vào bữa " + MEAL_LABEL[m] + " " + d.weekday_vi,
+            onclick: function (e) { openPicker(e.target.closest(".plan-slot"), d.date, m); } })]),
+        h("div", {}, entries.map(function (e) { return planEntry(e, d, readOnly); })),
+        // Logged with "Ghi vào bữa ăn" without being planned: shown so the day matches what was eaten.
+        h("div", {}, extra.map(function (x) {
+          return h("div", { class: "plan-entry eaten extra", title: "Đã ghi vào bữa ăn, không có trong kế hoạch" }, [
+            h("div", { class: "plan-entry-name" }, [x.source_url && /^https?:\/\//i.test(x.source_url)
+              ? h("a", { href: x.source_url, target: "_blank", rel: "noopener noreferrer", text: x.recipe_name })
+              : h("span", { text: x.recipe_name })]),
+            h("div", { class: "row small", style: "margin:2px 0" }, [
+              h("span", { text: fmtNum(x.servings) + " phần · " + fmtNum(x.calories, 0) + " kcal" }),
+              h("span", { class: "tag ok", text: "✓ đã ăn · ngoài kế hoạch" })])
+          ]);
+        }))
+      ]));
+    });
+    // The person's own date decides "hôm nay", not the server's UTC clock.
+    var isToday = d.date === todayIso(), isPast = d.date < todayIso();
+    return h("section", { class: "plan-day status-" + d.status + (isToday ? " today" : "") + (isPast ? " past" : ""), "aria-label": d.weekday_vi + " " + dm(d.date) }, [
+      h("header", { class: "plan-day-head" }, [h("b", { text: d.weekday_vi }), h("span", { class: "muted", text: dm(d.date) + (isToday ? " · hôm nay" : "") })]),
+      h("div", { class: "plan-day-body" }, body),
+      h("footer", { class: "plan-day-foot" }, [
+        h("div", { class: "row small", style: "justify-content:space-between;margin:0" }, [
+          h("span", { text: fmtNum(d.totals.calories, 0) + " / " + fmtNum(t.daily_calories, 0) + " kcal" }),
+          h("span", { class: "plan-status", text: STATUS_LABEL[d.status] + (d.status !== "empty" ? " " + fmtNum(d.calorie_pct, 0) + "%" : "") })]),
+        h("div", { class: "bar", role: "img", "aria-label": fmtNum(d.calorie_pct, 0) + "% mục tiêu calo" }, [h("i", { class: d.status === "over" ? "over" : "", style: "width:" + pct + "%" })]),
+        h("div", { class: "muted small", text: "Kế hoạch: đạm " + fmtNum(d.totals.protein, 0) + " g · carb " + fmtNum(d.totals.carbs, 0) + " g · béo " + fmtNum(d.totals.fat, 0) + " g" }),
+        d.eaten_count ? h("div", { class: "small plan-eaten-total", text: "Đã ăn thực tế: " + fmtNum(d.eaten_totals.calories, 0) + " / " + fmtNum(t.daily_calories, 0)
+          + " kcal (" + fmtNum(d.eaten_totals.calories / Math.max(1, t.daily_calories) * 100, 0) + "%) · đạm " + fmtNum(d.eaten_totals.protein, 0) + " g" }) : null
+      ])
+    ]);
+  }
+
+  function planEntry(e, d, readOnly) {
+    var servings = h("select", { class: "plan-servings", "aria-label": "Số phần " + e.recipe_name, disabled: readOnly },
+      [0.5, 1, 1.5, 2, 2.5, 3].concat([0.5, 1, 1.5, 2, 2.5, 3].indexOf(e.servings) === -1 ? [e.servings] : []).map(function (v) {
+        return h("option", { value: String(v), text: fmtNum(v) + " phần", selected: v === e.servings });
+      }));
+    servings.addEventListener("change", async function () {
+      try { await client.ai.mealPlan.update(e.id, { servings: Number(servings.value) }); openTab("plan", true); } catch (err) { fail(err); }
+    });
+    var canLog = !readOnly && e.available && e.recipe_id && !e.eaten && d.date <= todayIso();
+    return h("div", { class: "plan-entry" + (e.eaten ? " eaten" : "") }, [
+      h("div", { class: "plan-entry-name" }, [
+        e.source_url && /^https?:\/\//i.test(e.source_url)
+          ? h("a", { href: e.source_url, target: "_blank", rel: "noopener noreferrer", text: e.recipe_name })
+          : h("span", { text: e.recipe_name }),
+        e.allergy_severity === "CRITICAL" ? h("span", { class: "tag danger", text: "dị ứng" }) : null
+      ]),
+      h("div", { class: "row small", style: "margin:2px 0" }, [servings,
+        h("span", { text: fmtNum(e.calories, 0) + " kcal" }),
+        e.score != null ? h("span", { class: "tag score", text: fmtNum(e.score, 0) + " điểm" }) : null,
+        e.eaten ? h("span", { class: "tag ok", text: "✓ đã ăn" }) : null,
+        e.available ? null : h("span", { class: "tag", title: "Bản phân tích đã bị xóa; số liệu là bản lưu lúc thêm.", text: "phân tích đã xóa" })]),
+      h("div", { class: "row small", style: "margin:0" }, [
+        canLog ? h("button", { class: "btn-link", type: "button", text: "Ghi đã ăn", onclick: function () { logPlanned(e); } }) : null,
+        readOnly ? null : h("button", { class: "btn-link", type: "button", text: "Bỏ", "aria-label": "Bỏ " + e.recipe_name + " khỏi kế hoạch", onclick: function () {
+          undo.enqueue({ id: e.id, label: e.recipe_name, commit: function () { return client.ai.mealPlan.remove(e.id, true); } });
+          openTab("plan", true);
+        } })
+      ])
+    ]);
+  }
+
+  async function logPlanned(e) {
+    var body = { servings: e.servings, meal_type: e.meal_type, date_str: e.date };
+    try {
+      try {
+        await client.ai.recipes.logMeal(e.recipe_id, body);
+      } catch (err) {
+        if (!(err.status === 409 && err.data && err.data.code === "CONFIRM_NEEDED")) throw err;
+        var ok = await ConfirmDialog.ask({ title: "Kiểm tra trước khi ghi “" + e.recipe_name + "”",
+          details: (err.data.warnings || []).map(function (w) { return w.message; }), confirmLabel: "Vẫn ghi", cancelLabel: "Không ghi" });
+        if (!ok.ok) return;
+        await client.ai.recipes.logMeal(e.recipe_id, Object.assign({ force: true }, body));
+      }
+      toast("Đã ghi “" + e.recipe_name + "” vào bữa ăn ngày " + e.date + ".");
+      storage.set({ data_changed_at: Date.now() });
+      openTab("plan", true);
+    } catch (err) { fail(err); }
+  }
+
+  async function openPicker(slotEl, date, mealType) {
+    var existing = slotEl.querySelector(".plan-picker");
+    if (existing) { existing.remove(); return; }
+    var box = h("form", { class: "plan-picker" }, [h("span", { class: "muted small", text: "Đang tải công thức…" })]);
+    slotEl.appendChild(box);
+    try {
+      if (!planRecipes) planRecipes = (await client.ai.mealPlan.recipes()).items;
+    } catch (e) { clear(box); box.appendChild(h("span", { class: "error", text: e.message })); return; }
+    clear(box);
+    if (!planRecipes.length) { box.appendChild(h("span", { class: "muted small", text: "Chưa có công thức nào." })); return; }
+    var uid = "pk-" + date + "-" + mealType;
+    var sel = h("select", { id: uid, "aria-label": "Chọn công thức" }, planRecipes.map(function (r) {
+      return h("option", { value: r.key, text: r.name + " · " + fmtNum(r.calories, 0) + " kcal/phần · " + fmtNum(r.score, 0) + " điểm" + (r.allergy_severity === "CRITICAL" ? " · ⚠ dị ứng" : "") });
+    }));
+    var sv = h("select", { "aria-label": "Số phần" }, [0.5, 1, 1.5, 2, 3].map(function (v) { return h("option", { value: String(v), text: fmtNum(v) + " phần", selected: v === 1 }); }));
+    box.appendChild(sel);
+    box.appendChild(h("div", { class: "row", style: "margin:4px 0 0" }, [sv,
+      h("button", { class: "btn btn-primary", type: "submit", text: "Thêm" }),
+      h("button", { class: "btn", type: "button", text: "Hủy", onclick: function () { box.remove(); } })]));
+    box.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      try {
+        await client.ai.mealPlan.add({ date: date, meal_type: mealType, recipe_key: sel.value, servings: Number(sv.value) });
+        openTab("plan", true);
+      } catch (e) { fail(e); }
+    });
+    sel.focus();
   }
 
   // ---------------------------------------------------------------- Công thức

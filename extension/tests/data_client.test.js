@@ -198,3 +198,23 @@ test("a structured 409 keeps its code and warnings, and its message is shown", a
     e.status === 409 && e.message === "Món này đã được ghi 1 lần." && e.data.code === "CONFIRM_NEEDED" && e.data.warnings[0].code === "DUPLICATE");
   assert.equal(calls.length, 1); // a POST is never retried
 });
+
+test("meal plan and goal swaps call the right endpoints", async () => {
+  const { client, calls } = harness([json(200, {})]);
+  await client.ai.mealPlan.week("2026-11-12");
+  await client.ai.mealPlan.add({ date: "2026-11-12", meal_type: "lunch", recipe_key: "url:x", servings: 1 });
+  await client.ai.mealPlan.update("e/1", { servings: 2 });
+  await client.ai.mealPlan.remove("e1");
+  await client.ai.mealPlan.clearWeek("2026-11-10");
+  await client.ai.mealPlan.generate({ start: "2026-11-10", meal_types: ["lunch"], overwrite: false });
+  await client.ai.recipes.goalSwaps("r1");
+  assert.deepEqual(calls.map((c) => c.init.method + " " + c.url), [
+    "GET http://ai/api/me/meal-plan?start=2026-11-12",
+    "POST http://ai/api/me/meal-plan/entries",
+    "PATCH http://ai/api/me/meal-plan/entries/e%2F1",
+    "DELETE http://ai/api/me/meal-plan/entries/e1",
+    "DELETE http://ai/api/me/meal-plan?start=2026-11-10",
+    "POST http://ai/api/me/meal-plan/generate",
+    "GET http://ai/api/recipes/r1/goal-swaps"
+  ]);
+});

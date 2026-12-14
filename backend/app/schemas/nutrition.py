@@ -1,5 +1,6 @@
-from pydantic import BaseModel
-from typing import Optional, Dict, Any
+from pydantic import BaseModel, Field
+from typing import Optional, Dict, Any, List
+from app.schemas.allergy import AllergyCheck
 
 class MacroTarget(BaseModel):
     value: float
@@ -42,6 +43,9 @@ class PersonalizedScore(BaseModel):
     calorie_fit: str
     protein_fit: str
     macro_balance_fit: str
+    # Set only when the allergy / health check lowered the score.
+    score_before_penalty: Optional[float] = None
+    penalties: List[Dict[str, Any]] = Field(default_factory=list)
 
 class PersonalizedAnalysis(BaseModel):
     servings: float
@@ -52,3 +56,4 @@ class PersonalizedAnalysis(BaseModel):
     compatibility: PersonalizedScore
     ai_explanation: Optional[str] = None
     ai_recommendations: Optional[list[str]] = None
+    allergy_check: Optional[AllergyCheck] = None

@@ -239,6 +239,16 @@
         </div>
       </section>
 
+      <!-- Goal-based swaps: each one says exactly what it changes -->
+      <section id="goal-swaps-card" class="card goal-swaps-card hidden" aria-live="polite">
+        <div class="goal-swaps-head">
+          <span class="goal-swaps-title">🎯 ĐỔI NGUYÊN LIỆU THEO MỤC TIÊU <span id="goal-swaps-goal"></span></span>
+        </div>
+        <div id="goal-swaps-list" class="goal-swaps-list"></div>
+        <p id="goal-swaps-combined" class="goal-swaps-combined hidden"></p>
+        <p class="goal-swaps-note">Điểm tính lại bằng đúng công thức chấm điểm, cho khẩu phần đang chọn. Chỉ gợi ý thực phẩm an toàn với hồ sơ của bạn.</p>
+      </section>
+
       <!-- 1-Click Meal Logging to Macros (Phase 2) -->
       <section class="card meal-log-card">
         <div class="meal-log-header">
@@ -257,6 +267,12 @@
           </button>
         </div>
         <div id="meal-log-status" class="meal-log-status"></div>
+        <div class="plan-add-row">
+          <span>📅 Kế hoạch tuần:</span>
+          <input id="plan-date-input" type="date" class="plan-date-input" aria-label="Ngày trong kế hoạch">
+          <button id="btn-add-to-plan" class="btn btn-outline btn-sm" title="Thêm món này vào Kế hoạch bữa ăn theo tuần (dùng bữa đang chọn ở trên)">➕ Thêm vào kế hoạch</button>
+        </div>
+        <div id="plan-add-status" class="meal-log-status"></div>
       </section>
 
       <!-- Export & Action Controls -->
@@ -408,7 +424,7 @@
 
         <!-- Substitutions Section -->
         <div class="drawer-section" style="margin-top: 14px;">
-          <h4 class="sub-drawer-title">💡 Gợi Ý Lành Mạnh Chung</h4>
+          <h4 class="sub-drawer-title">💡 Mẹo Nấu Lành Mạnh Chung</h4>
           <div id="substitutions-list" class="substitutions-list-box">
             <div class="history-loading">⏳ Đang phân tích gợi ý thay thế...</div>
           </div>

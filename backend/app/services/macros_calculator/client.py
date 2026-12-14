@@ -6,131 +6,122 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
+class MacrosUnavailable(Exception):
+    """Macros Calculator did not answer, or answered with a server error.
+
+    Distinct from "the token is bad": callers map this to HTTP 503, never 401,
+    so an outage does not log every user out of the extension.
+    """
+
+
 class MacrosCalculatorClient:
     """
-    Client for interacting with the Macros-Calculator REST API (Open-Source Foundation).
-    Provides user authentication, profile/settings sync, calorie & macro targets retrieval,
-    and food library search.
-    """
-    def __init__(self, base_url: Optional[str] = None, token: Optional[str] = None):
-        self.base_url = (base_url or settings.MACROS_CALCULATOR_BASE_URL).rstrip("/")
-        self.token = token or settings.MACROS_CALCULATOR_TOKEN
+    Client for the Macros-Calculator REST API, the single source of truth for
+    accounts, body profile, dietary profile and calorie/macro targets.
 
-    def _get_headers(self, custom_token: Optional[str] = None) -> Dict[str, str]:
-        auth_token = custom_token or self.token
+    Every user-scoped method takes the *user's own* bearer token and never
+    falls back to a shared one. The client is a process-wide singleton, so any
+    token kept on it would be served to whichever request came next. The only
+    ambient credential is `service_token`, used for the food library search
+    (which holds no per-user data).
+    """
+
+    def __init__(self, base_url: Optional[str] = None, service_token: Optional[str] = None):
+        self.base_url = (base_url or settings.MACROS_CALCULATOR_BASE_URL).rstrip("/")
+        self.service_token = service_token or settings.MACROS_CALCULATOR_TOKEN
+
+    @staticmethod
+    def _headers(token: Optional[str]) -> Dict[str, str]:
         headers = {"Content-Type": "application/json"}
-        if auth_token:
-            headers["Authorization"] = f"Bearer {auth_token}"
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         return headers
 
-    async def login(self, email: str, password: str) -> Optional[Dict[str, Any]]:
-        """
-        Authenticate with Macros-Calculator and retrieve access token & user info.
-        Endpoint: POST /api/auth/login
-        """
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.post(
-                    f"{self.base_url}/auth/login",
-                    json={"email": email.strip().lower(), "password": password}
-                )
-                if res.status_code == 200:
-                    data = res.json()
-                    self.token = data.get("access_token")
-                    return data
-                logger.warning(f"Macros-Calculator login failed with status {res.status_code}: {res.text}")
-                return None
-        except Exception as e:
-            logger.error(f"Error connecting to Macros-Calculator login: {e}")
-            return None
+    # ------------------------------------------------------------------ auth
 
-    async def signup(self, email: str, password: str) -> Optional[Dict[str, Any]]:
+    async def verify_token(self, token: str) -> Optional[Dict[str, Any]]:
         """
-        Register a new user account with Macros-Calculator and retrieve access token & user info.
-        Endpoint: POST /api/auth/signup
-        """
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.post(
-                    f"{self.base_url}/auth/signup",
-                    json={"email": email.strip().lower(), "password": password}
-                )
-                if res.status_code in [200, 201]:
-                    data = res.json()
-                    self.token = data.get("access_token")
-                    return data
-                logger.warning(f"Macros-Calculator signup returned status {res.status_code}: {res.text}")
-                return None
-        except Exception as e:
-            logger.error(f"Error connecting to Macros-Calculator signup: {e}")
-            return None
-
-    async def login_or_signup(self, email: str, password: str = "secretpassword123") -> Optional[Dict[str, Any]]:
-        """
-        Try to log in; if user doesn't exist yet, automatically register on Macros-Calculator.
-        """
-        auth_res = await self.login(email, password)
-        if auth_res:
-            return auth_res
-        return await self.signup(email, password)
-
-
-    async def get_current_user(self, token: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        """
-        Get current authenticated user info.
+        Ask Macros whether this token is valid. Macros is the only party that can
+        answer fully: it also revokes tokens issued before a password change.
+        Returns the user ({"id", "email", ...}), or None for a rejected token.
+        Raises MacrosUnavailable if Macros cannot be reached.
         Endpoint: GET /api/auth/me
         """
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(
-                    f"{self.base_url}/auth/me",
-                    headers=self._get_headers(token)
-                )
-                if res.status_code == 200:
-                    return res.json()
-                return None
-        except Exception as e:
-            logger.error(f"Error fetching current user from Macros-Calculator: {e}")
+                res = await client.get(f"{self.base_url}/auth/me", headers=self._headers(token))
+        except httpx.HTTPError as e:
+            raise MacrosUnavailable(str(e)) from e
+        if res.status_code == 200:
+            return res.json()
+        if res.status_code in (401, 403):
             return None
+        raise MacrosUnavailable(f"Macros-Calculator returned {res.status_code}")
 
-    async def get_settings(self, token: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        """
-        Get user profile settings, biometrics, goals, and target macros.
-        Endpoint: GET /api/settings
-        """
+    # --------------------------------------------------------- user resources
+
+    async def _get_json(self, path: str, token: str, params: Optional[Dict[str, Any]] = None) -> Any:
+        """GET a user-scoped resource; raises MacrosUnavailable unless it is 200."""
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(
-                    f"{self.base_url}/settings",
-                    headers=self._get_headers(token)
-                )
-                if res.status_code == 200:
-                    return res.json()
-                return None
-        except Exception as e:
-            logger.error(f"Error fetching settings from Macros-Calculator: {e}")
-            return None
+                res = await client.get(f"{self.base_url}{path}", params=params, headers=self._headers(token))
+        except httpx.HTTPError as e:
+            raise MacrosUnavailable(str(e)) from e
+        if res.status_code != 200:
+            raise MacrosUnavailable(f"Macros-Calculator {path} returned {res.status_code}")
+        return res.json()
 
-    async def update_settings(self, settings_payload: Dict[str, Any], token: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    async def get_settings(self, token: str) -> Dict[str, Any]:
         """
-        Update user profile settings on Macros-Calculator (Two-way sync).
+        Body profile, calorie/macro goals and the dietary profile.
+        Endpoint: GET /api/settings
+        """
+        return await self._get_json("/settings", token)
+
+    async def get_targets(self, token: str) -> Dict[str, Any]:
+        """
+        BMI/BMR/TDEE, calorie and macro targets, and the latest weight.
+        Endpoint: GET /api/settings/targets
+        """
+        return await self._get_json("/settings/targets", token)
+
+    async def update_settings(self, settings_payload: Dict[str, Any], token: str) -> Optional[Dict[str, Any]]:
+        """
+        Update settings on Macros-Calculator.
         Endpoint: PUT /api/settings
         """
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 res = await client.put(
                     f"{self.base_url}/settings",
-                    headers=self._get_headers(token),
-                    json=settings_payload
+                    headers=self._headers(token),
+                    json=settings_payload,
                 )
-                if res.status_code == 200:
-                    return res.json()
-                logger.warning(f"Macros-Calculator update_settings returned {res.status_code}: {res.text}")
-                return None
-        except Exception as e:
-            logger.error(f"Error updating settings on Macros-Calculator: {e}")
-            return None
+        except httpx.HTTPError as e:
+            raise MacrosUnavailable(str(e)) from e
+        if res.status_code == 200:
+            return res.json()
+        logger.warning("Macros-Calculator update_settings returned %s: %s", res.status_code, res.text)
+        return None
 
+    async def save_weight(self, weight_date: str, weight_kg: float, token: str) -> Optional[Dict[str, Any]]:
+        """
+        Log a weigh-in. Endpoint: POST /api/weights
+        """
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(
+                    f"{self.base_url}/weights",
+                    json={"date": weight_date, "weight_kg": weight_kg},
+                    headers=self._headers(token),
+                )
+        except httpx.HTTPError as e:
+            raise MacrosUnavailable(str(e)) from e
+        if res.status_code in (200, 201):
+            return res.json()
+        logger.warning("Macros-Calculator save_weight returned %s", res.status_code)
+        return None
 
     async def get_plan_day(self, target_date: Optional[str] = None, token: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """
@@ -145,7 +136,7 @@ class MacrosCalculatorClient:
                 res = await client.get(
                     f"{self.base_url}/plan/day",
                     params=params,
-                    headers=self._get_headers(token)
+                    headers=self._headers(token),
                 )
                 if res.status_code == 200:
                     return res.json()
@@ -156,15 +147,16 @@ class MacrosCalculatorClient:
 
     async def search_foods(self, query: str, token: Optional[str] = None) -> List[Dict[str, Any]]:
         """
-        Search foods in user library and standard database.
+        Search foods in the Macros food library.
         Endpoint: GET /api/foods/search?q=query
         """
+        token = token or self.service_token
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 res = await client.get(
                     f"{self.base_url}/foods/search",
                     params={"q": query},
-                    headers=self._get_headers(token)
+                    headers=self._headers(token),
                 )
                 if res.status_code == 200:
                     return res.json()
@@ -175,15 +167,13 @@ class MacrosCalculatorClient:
 
     async def list_foods(self, token: Optional[str] = None) -> List[Dict[str, Any]]:
         """
-        List all foods for authenticated user.
+        List all foods for the authenticated user.
         Endpoint: GET /api/foods
         """
+        token = token or self.service_token
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(
-                    f"{self.base_url}/foods",
-                    headers=self._get_headers(token)
-                )
+                res = await client.get(f"{self.base_url}/foods", headers=self._headers(token))
                 if res.status_code == 200:
                     return res.json()
                 return []
@@ -204,7 +194,7 @@ class MacrosCalculatorClient:
                 res = await client.get(
                     f"{self.base_url}/meals",
                     params=params,
-                    headers=self._get_headers(token)
+                    headers=self._headers(token),
                 )
                 if res.status_code == 200:
                     return res.json()
@@ -212,6 +202,27 @@ class MacrosCalculatorClient:
         except Exception as e:
             logger.error(f"Error fetching meals from Macros-Calculator: {e}")
             return []
+
+    async def create_meal(self, meal_data: Dict[str, Any], token: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        """
+        Create a new logged meal.
+        Endpoint: POST /api/meals
+        Expected meal_data: {"date": "YYYY-MM-DD", "name": "...", "calories": 123, "protein": 10, "carbs": 10, "fat": 10}
+        """
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(
+                    f"{self.base_url}/meals",
+                    json=meal_data,
+                    headers=self._headers(token),
+                )
+                if res.status_code in [200, 201]:
+                    return res.json()
+                logger.warning(f"Macros-Calculator create_meal failed with status {res.status_code}: {res.text}")
+                return None
+        except Exception as e:
+            logger.error(f"Error creating meal on Macros-Calculator: {e}")
+            return None
 
     @staticmethod
     def calculate_age_from_birth_date(birth_date_str: Optional[str]) -> int:
@@ -261,7 +272,7 @@ class MacrosCalculatorClient:
         carbs_goal = float(settings_data.get("carbs_goal") or 250.0)
         fat_goal = float(settings_data.get("fat_goal") or 65.0)
         goal_rate = settings_data.get("goal_rate_kg_per_week")
-        
+
         return {
             "daily_calories": cal_goal,
             "protein_g": prot_goal,
@@ -271,5 +282,7 @@ class MacrosCalculatorClient:
             "weekly_weight_change_goal": goal_rate
         }
 
-# Global client instance
+
+# Global client instance (stateless: holds only the base URL and the optional
+# service token for the public food search)
 macros_calculator_client = MacrosCalculatorClient()

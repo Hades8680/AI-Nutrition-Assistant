@@ -32,6 +32,10 @@ class RecipeAnalyzeRequest(BaseModel):
     raw_html: Optional[str] = None
     instructions: Optional[List[str]] = None
     selected_serving: Optional[float] = 1.0
+    # The history entry this request re-analyses (another serving size, or the
+    # recipe reopened from history). That entry is updated in place instead of
+    # a new one being added, if it is the caller's and names the same recipe.
+    update_history_id: Optional[str] = Field(default=None, max_length=36)
 
 class RecipeNutritionBreakdown(BaseModel):
     total: NutritionSummary
@@ -40,6 +44,7 @@ class RecipeNutritionBreakdown(BaseModel):
 
 class RecipeAnalyzeResponse(BaseModel):
     recipe_id: str
+    history_id: Optional[str] = None
     name: str
     source_url: Optional[str] = None
     servings: int

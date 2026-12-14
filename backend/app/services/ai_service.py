@@ -226,5 +226,89 @@ YÊU CẦU:
             
         return raw_name
 
+    async def generate_smart_substitutions(
+        self,
+        recipe_name: str,
+        ingredients: List[str],
+        user_goal: str = "maintenance"
+    ) -> List[Dict[str, Any]]:
+        """
+        AI & Deterministic Rule Engine to suggest healthy, low-calorie, high-protein ingredient substitutions
+        without sacrificing flavor and texture.
+        """
+        rules = [
+            {
+                "pattern": r"(đường|sugar|sữa đặc|sirô|siro)",
+                "substitute": "Cỏ ngọt Stevia, La Hán Quả hoặc Mật ong nguyên chất",
+                "calorie_delta": "-60 đến -100 kcal",
+                "benefit": "Chỉ số đường huyết (GI) thấp, hạn chế tích mỡ bụng và tránh tăng vọt insulin."
+            },
+            {
+                "pattern": r"(ba chỉ|thịt mỡ|thịt ba rọi|mỡ heo|mỡ lợn|da gà)",
+                "substitute": "Thịt nạc thăn heo, ức gà bỏ da hoặc bắp bò nạc",
+                "calorie_delta": "-120 đến -180 kcal",
+                "benefit": "Cắt giảm 60% chất béo bão hòa có hại, bổ sung lượng protein tinh khiết giúp săn chắc cơ."
+            },
+            {
+                "pattern": r"(dầu ăn|dầu chiên|bơ|shortening|mỡ)",
+                "substitute": "Dầu ô liu xịt lớp mỏng hoặc chế biến bằng Nồi chiên không dầu",
+                "calorie_delta": "-90 đến -130 kcal",
+                "benefit": "Bổ sung chất béo không bão hòa đơn tốt cho tim mạch và giảm tải calo dư thừa."
+            },
+            {
+                "pattern": r"(mayonnaise|sốt béo|sốt phô mai)",
+                "substitute": "Sốt Sữa chua Hy Lạp (Greek Yogurt) trộn mù tạt vàng và nước cốt chanh",
+                "calorie_delta": "-80 đến -120 kcal",
+                "benefit": "Cung cấp lợi khuẩn đường ruột (probiotic) và tăng lượng protein hấp thụ."
+            },
+            {
+                "pattern": r"(cơm trắng|gạo trắng|mì tôm|mì gói|bún tươi)",
+                "substitute": "Gạo lứt tím/huyết rồng, bún lứt, mì soba kiều mạch hoặc khoai lang luộc",
+                "calorie_delta": "-40 kcal / Giàu chất xơ",
+                "benefit": "Chỉ số no (Satiety Index) cao, giữ cảm giác no lâu hơn 3-4 tiếng, ổn định tiêu hóa."
+            },
+            {
+                "pattern": r"(muối|nước mắm|bột nêm|mì chính|hạt nêm)",
+                "substitute": "Nước mắm giảm mặn 50%, bột tỏi sấy, tiêu đen, ớt bột và thảo mộc hương thảo",
+                "calorie_delta": "Giảm 60% Natri",
+                "benefit": "Ngăn chặn tình trạng tích nước dưới da, tốt cho huyết áp và sức khỏe tim mạch."
+            },
+            {
+                "pattern": r"(nước cốt dừa|kem tươi|whipping cream)",
+                "substitute": "Sữa đậu nành nguyên chất không đường hoặc sữa tươi tách béo",
+                "calorie_delta": "-80 đến -110 kcal",
+                "benefit": "Thơm béo thanh nhẹ, giảm calo đặc và hạn chế cholesterol xấu."
+            }
+        ]
+
+        substitutions: List[Dict[str, Any]] = []
+        matched_patterns = set()
+
+        import re
+        for ing in ingredients:
+            ing_lower = ing.lower()
+            for r in rules:
+                if re.search(r["pattern"], ing_lower) and r["pattern"] not in matched_patterns:
+                    matched_patterns.add(r["pattern"])
+                    substitutions.append({
+                        "original_ingredient": ing.strip(),
+                        "substitute_name": r["substitute"],
+                        "calorie_delta": r["calorie_delta"],
+                        "benefit": r["benefit"]
+                    })
+                    if len(substitutions) >= 4:
+                        break
+
+        # Fallback if no specific high-calorie pattern found
+        if not substitutions:
+            substitutions.append({
+                "original_ingredient": "Gia vị chế biến tổng hợp",
+                "substitute_name": "Tăng cường tỏi tươi đập dập, gừng, sả và ớt tươi",
+                "calorie_delta": "Tiết kiệm calo gia vị",
+                "benefit": "Kích thích quá trình trao đổi chất tự nhiên (metabolism) và gia tăng hương vị đậm đà."
+            })
+
+        return substitutions
+
 # Singleton instance
 ai_service = AIService()

@@ -40,6 +40,7 @@ class UserProfileBase(BaseModel):
     dietary_preferences: List[str] = Field(default_factory=list)
     allergies: List[str] = Field(default_factory=list)
     food_restrictions: List[str] = Field(default_factory=list)
+    health_conditions: List[str] = Field(default_factory=list)
     disliked_foods: List[str] = Field(default_factory=list)
     preferred_foods: List[str] = Field(default_factory=list)
 
@@ -53,14 +54,9 @@ class UserProfileResponse(UserProfileBase):
 class UserImportRequest(UserProfileBase):
     pass
 
-class MacrosSyncRequest(BaseModel):
-    macros_token: Optional[str] = None
-    email: Optional[str] = None
-    password: Optional[str] = None
-
 class UserResponse(BaseModel):
     id: str
     email: str
-    created_at: datetime
+    created_at: Optional[datetime] = None
     profile: Optional[UserProfileResponse] = None
 

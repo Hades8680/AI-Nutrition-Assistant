@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Float, DateTime, ForeignKey, JSON, Text
+from sqlalchemy import Column, String, Integer, Float, DateTime, ForeignKey, Index, JSON, Text
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 
@@ -51,9 +51,20 @@ class RecipeIngredient(Base):
 
 class UserRecipeHistory(Base):
     __tablename__ = "user_recipe_history"
+    # Paging a person's history newest-first reads exactly this pair.
+    __table_args__ = (Index("ix_history_user_analyzed", "macros_user_id", "analyzed_at"),)
     
     id = Column(String(36), primary_key=True, default=generate_uuid)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    # The Macros-Calculator user id. A plain integer, deliberately not a foreign
+    # key: the account lives in another service's database.
+    #
+    # Nullable only for rows that predate the migration and could not be matched
+    # to a Macros account yet. Those rows keep their old UUID in `legacy_user_id`
+    # so scripts/migrate_to_macros.py can map them by email later. A NULL
+    # macros_user_id never equals any caller's id, so such a row is invisible to
+    # everyone rather than visible to the wrong person.
+    macros_user_id = Column(Integer, nullable=True, index=True)
+    legacy_user_id = Column(String(36), nullable=True)
     recipe_id = Column(String(36), ForeignKey("recipes.id"), nullable=False)
     
     analyzed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
@@ -65,5 +76,4 @@ class UserRecipeHistory(Base):
     personalized_metrics = Column(JSON, default=dict)  # percentages vs daily budget
     ai_explanation = Column(Text, nullable=True)
     
-    user = relationship("User", back_populates="recipe_history")
     recipe = relationship("Recipe", back_populates="history_entries")

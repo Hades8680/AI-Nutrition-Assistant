@@ -35,6 +35,12 @@ box (`<div><h2>…</h2></div>`) and the ingredients are ONE `<p>` separated by `
 `getAllPageRecipes()` must return one recipe with 7 lines, including "Gia vị: xì dầu, …" which has
 no quantity.
 
+Pages with several recipes (`src/shared/multi_recipe.js`, unit-tested in `multi_recipe.test.js`):
+`evaluation/data/pages/dmx-01.html` ("2 cách làm sa tế ớt") must give 2 recipes, "Sa tế ớt xào" (6 lines,
+4 people) and "Ớt sa tế tôm" (14 lines, notes such as "(băm nhuyễn)" joined to their ingredient), even though
+its JSON-LD lists all 20 lines as ONE Recipe. Every other saved page in `evaluation/data/pages` must still give
+1 recipe from JSON-LD.
+
 ## Running the popup against real backends
 
 The popup works as a plain web page, which is how it was checked: start Macros

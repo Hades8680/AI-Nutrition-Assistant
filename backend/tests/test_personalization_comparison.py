@@ -4,6 +4,7 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
+from conftest import signup_token
 
 client = TestClient(app)
 
@@ -32,9 +33,7 @@ def test_cross_user_personalization_comparison(dataset):
     """
     # 1. Setup User A: Cut / Weight Loss
     user_loss_email = f"cut_{uuid.uuid4().hex[:8]}@example.com"
-    client.post("/api/auth/register", json={"email": user_loss_email, "password": "password123"})
-    res_a = client.post("/api/auth/login", json={"email": user_loss_email, "password": "password123"})
-    token_a = res_a.json()["access_token"]
+    token_a = signup_token(user_loss_email, "password123")
     headers_a = {"Authorization": f"Bearer {token_a}"}
     
     client.put("/api/users/me/profile", headers=headers_a, json={
@@ -44,9 +43,7 @@ def test_cross_user_personalization_comparison(dataset):
     
     # 2. Setup User B: Bulk / Muscle Gain
     user_bulk_email = f"bulk_{uuid.uuid4().hex[:8]}@example.com"
-    client.post("/api/auth/register", json={"email": user_bulk_email, "password": "password123"})
-    res_b = client.post("/api/auth/login", json={"email": user_bulk_email, "password": "password123"})
-    token_b = res_b.json()["access_token"]
+    token_b = signup_token(user_bulk_email, "password123")
     headers_b = {"Authorization": f"Bearer {token_b}"}
     
     client.put("/api/users/me/profile", headers=headers_b, json={
@@ -107,9 +104,7 @@ def test_batch_synthetic_users_simulation(dataset):
     
     for u in users_sample:
         email = f"sim_{uuid.uuid4().hex[:8]}@example.com"
-        client.post("/api/auth/register", json={"email": email, "password": "password123"})
-        res = client.post("/api/auth/login", json={"email": email, "password": "password123"})
-        token = res.json()["access_token"]
+        token = signup_token(email, "password123")
         headers = {"Authorization": f"Bearer {token}"}
         
         # Update profile

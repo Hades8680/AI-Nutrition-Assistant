@@ -139,14 +139,19 @@ function extractMultiRecipesFromDom() {
   });
 
   if (foundSections.length >= 2) {
+    const M = self.AINutMultiRecipe;
+    let pendingDishTitle = null;
+
     for (let i = 0; i < foundSections.length; i++) {
       const headingEl = foundSections[i];
       const nextHeadingEl = foundSections[i + 1] || null;
       const headingText = headingEl.innerText.trim();
-      // "1. Nguyên liệu làm thịt kho củ cải" names a section of the article, not the dish:
-      // the dish is the article's own title.
       const isIngredientHeading = /(nguyên\s*liệu|thành\s*phần)/i.test(headingText);
-      const recipeTitle = isIngredientHeading ? cleanRecipeTitle() : headingText;
+      const cleanedHeadingTitle = (M && M.numberedTitle(headingText)) || headingText;
+      const dishFromHeading = isIngredientHeading && M ? M.dishFromIngredientHeading(headingText) : "";
+      const recipeTitle = isIngredientHeading
+        ? (dishFromHeading || pendingDishTitle || cleanRecipeTitle())
+        : cleanedHeadingTitle;
       const ingredients = [];
 
       let current = headingEl.nextElementSibling;
@@ -185,12 +190,35 @@ function extractMultiRecipesFromDom() {
         recipes.push({
           name: recipeTitle,
           source_url: window.location.href,
-          servings: 1,
+          servings: (M && M.servingsFromText(headingText)) || 1,
           raw_ingredients_text: ingredients,
           instructions: [],
-          source: "dom-multi-section"
+          source: "dom-multi-section",
+          _fromIngredientHeading: isIngredientHeading
         });
+        pendingDishTitle = null;
+      } else if (!isIngredientHeading) {
+        // Parent dish heading (e.g. "1 Cá hồi sốt chanh bơ tỏi") whose ingredients live under a child "Nguyên liệu" heading.
+        pendingDishTitle = cleanedHeadingTitle;
       }
+    }
+
+    if (recipes.length === 1 && recipes[0]._fromIngredientHeading) {
+      // Single-recipe article whose only matched heading was "1. Nguyên liệu làm ...": keep the article title.
+      recipes[0].name = cleanRecipeTitle();
+    }
+    const seen = {};
+    recipes.forEach(r => {
+      delete r._fromIngredientHeading;
+      const k = (r.name || "").toLowerCase();
+      seen[k] = (seen[k] || 0) + 1;
+    });
+    if (recipes.length > 1) {
+      recipes.forEach((r, idx) => {
+        if (seen[(r.name || "").toLowerCase()] > 1) {
+          r.name = `Cách ${idx + 1}: ${r.name}`;
+        }
+      });
     }
   }
 
@@ -339,10 +367,79 @@ function extractSingleRecipeFromDom() {
   return null;
 }
 
+// 4. One entry per "Nguyên liệu …" block, with the dish it belongs to.
+// Sites such as Điện máy XANH put several methods on one page ("1. Ếch rang muối", "2. …"),
+// each with its own "Nguyên liệu làm … — Cho 2 người" block. Whether those blocks are separate
+// dishes is decided in src/shared/multi_recipe.js (unit-tested); this only reads the page.
+function ingredientBlockLines(headingEl) {
+  const box = headingEl.parentElement;
+  // The block is its own box (<div class="staple"><h2>Nguyên liệu…</h2><span>Ếch 400 g</span>…):
+  // every element after the heading in that box is one ingredient.
+  if (box && !/^(BODY|MAIN|ARTICLE)$/.test(box.tagName) && box.querySelectorAll('h1, h2, h3, h4').length === 1) {
+    const lines = [];
+    let seenHeading = false;
+    for (const child of box.children) {
+      if (child === headingEl || child.contains(headingEl)) { seenHeading = true; continue; }
+      if (!seenHeading || child.closest('figure, figcaption')) continue;
+      const pieces = (child.tagName === 'UL' || child.tagName === 'OL')
+        ? Array.from(child.querySelectorAll('li')).map(li => li.innerText)
+        : (child.innerText || '').split('\n');
+      for (const piece of pieces) {
+        const line = (piece || '').trim().replace(/\s+/g, ' ').replace(/^[-+•*]\s*/, '');
+        if (line.length >= 2 && line.length < 150) lines.push(line);
+      }
+    }
+    const merged = self.AINutMultiRecipe.mergeNotes(lines);
+    if (merged.length >= 2) return merged;
+  }
+  return self.AINutMultiRecipe.mergeNotes(collectSectionLines(headingEl, true));
+}
+
+function extractIngredientSections() {
+  const M = self.AINutMultiRecipe;
+  if (!M) return [];
+  const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4'))
+    .filter(h => !h.closest('nav, aside, header, footer, .box-quicklink, .table-of-contents, .toc'));
+  const sections = [];
+  let previous = null;
+  for (const h of headings) {
+    const text = (h.innerText || '').trim();
+    if (!M.isIngredientHeading(text)) continue;
+    // The dish: the last numbered heading ("1. ếch rang muối" or "1 Cá hồi sốt chanh bơ tỏi") between the previous block and this one.
+    let title = null;
+    for (const other of headings) {
+      if (other === h) break;
+      if (other.tagName === 'H1') continue;
+      if (previous && !(previous.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      title = M.numberedTitle(other.innerText || '') || title;
+    }
+    const lines = ingredientBlockLines(h);
+    sections.push({
+      lines: lines,
+      title: title,
+      headingText: text,
+      servings: M.servingsFromText(text)
+    });
+    previous = h;
+  }
+  return sections;
+}
+
 // Master Extraction Function
 function getAllPageRecipes() {
   // 1. Try JSON-LD
   const jsonLdRecipes = extractAllJsonLdRecipes();
+
+  // 0. Several dishes on one page, each with its own ingredient block. Checked before trusting
+  //    JSON-LD: some sites merge every method of the page into ONE Recipe.
+  if (self.AINutMultiRecipe) {
+    const split = self.AINutMultiRecipe.splitSections(jsonLdRecipes, extractIngredientSections(), cleanRecipeTitle());
+    if (split.recipes) {
+      detectedRecipesCache = split.recipes.map(r => Object.assign(r, { source_url: window.location.href, source: "ingredient-sections" }));
+      return detectedRecipesCache;
+    }
+  }
+
   if (jsonLdRecipes.length > 0) {
     detectedRecipesCache = jsonLdRecipes;
     return jsonLdRecipes;

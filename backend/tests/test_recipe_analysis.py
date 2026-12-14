@@ -2,6 +2,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
+from conftest import signup_token
 
 client = TestClient(app)
 
@@ -9,9 +10,7 @@ client = TestClient(app)
 def auth_token():
     email = f"testrecipe_{uuid.uuid4().hex[:8]}@example.com"
     password = "password123"
-    client.post("/api/auth/register", json={"email": email, "password": password})
-    res = client.post("/api/auth/login", json={"email": email, "password": password})
-    return res.json()["access_token"]
+    return signup_token(email, password)
 
 def test_analyze_recipe_jsonld_html(auth_token):
     html_content = """
@@ -77,9 +76,7 @@ def test_analyze_recipe_jsonld_html(auth_token):
 def test_different_user_goals_yield_different_personalized_results():
     # User 1: Goal = Moderate Weight Loss
     email_loss = f"loss_{uuid.uuid4().hex[:8]}@example.com"
-    client.post("/api/auth/register", json={"email": email_loss, "password": "password123"})
-    res1 = client.post("/api/auth/login", json={"email": email_loss, "password": "password123"})
-    token1 = res1.json()["access_token"]
+    token1 = signup_token(email_loss, "password123")
     h1 = {"Authorization": f"Bearer {token1}"}
     
     client.put("/api/users/me/profile", headers=h1, json={
@@ -89,9 +86,7 @@ def test_different_user_goals_yield_different_personalized_results():
     
     # User 2: Goal = Muscle Gain
     email_muscle = f"muscle_{uuid.uuid4().hex[:8]}@example.com"
-    client.post("/api/auth/register", json={"email": email_muscle, "password": "password123"})
-    res2 = client.post("/api/auth/login", json={"email": email_muscle, "password": "password123"})
-    token2 = res2.json()["access_token"]
+    token2 = signup_token(email_muscle, "password123")
     h2 = {"Authorization": f"Bearer {token2}"}
     
     client.put("/api/users/me/profile", headers=h2, json={

@@ -1,57 +1,46 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import inspect, text
 from app.core.config import settings
 from app.core.database import Base, engine, SessionLocal
-from app.models import User, UserProfile, NutritionProfile, Recipe, RecipeIngredient, UserRecipeHistory, FoodCache
-from app.api import auth_router, users_router, recipes_router, ai_router, health_router
-from app.services.nutrition_provider import DEFAULT_FOOD_DATABASE
+from app.core.schema_migrations import ensure_indexes, migrate_history_to_macros_user_id
+from app.models import Recipe, RecipeIngredient, UserRecipeHistory, FoodCache, SubstitutionCache, AgentUsage
+from app.api import meal_plan_router, me_router, users_router, recipes_router, ai_router, health_router
+# Phase 1: Use extended food database (130+ foods, 14 categories)
+from app.data.food_database_extended import FOOD_DATABASE_EXTENDED
+
+logger = logging.getLogger(__name__)
 
 # Create Database Tables
 Base.metadata.create_all(bind=engine)
 
-def auto_migrate_schema():
-    """Ensure newly added columns exist in existing SQLite database files."""
-    inspector = inspect(engine)
-    with engine.connect() as conn:
-        # Check user_profiles table columns
-        if "user_profiles" in inspector.get_table_names():
-            columns = [col["name"] for col in inspector.get_columns("user_profiles")]
-            new_cols = {
-                "target_weight": "FLOAT",
-                "weekly_weight_change_goal": "FLOAT",
-                "meal_frequency": "INTEGER DEFAULT 3",
-                "preferred_calorie_distribution": "JSON DEFAULT '{}'",
-                "food_restrictions": "JSON DEFAULT '[]'"
-            }
-            for col_name, col_type in new_cols.items():
-                if col_name not in columns:
-                    try:
-                        conn.execute(text(f"ALTER TABLE user_profiles ADD COLUMN {col_name} {col_type}"))
-                        conn.commit()
-                    except Exception:
-                        pass
+# Databases created before user data moved to Macros-Calculator still have the
+# old user_recipe_history layout; convert it in place.
+migrate_history_to_macros_user_id(engine)
+ensure_indexes(engine)
 
-auto_migrate_schema()
-
-# Populate initial Food Cache
+# Populate initial Food Cache from extended database
 def init_food_cache():
     db = SessionLocal()
     try:
-        if db.query(FoodCache).count() == 0:
-            for food_name, nut in DEFAULT_FOOD_DATABASE.items():
+        existing_names = {row[0] for row in db.query(FoodCache.food_name).all()}
+        for food in FOOD_DATABASE_EXTENDED:
+            if food["name"] not in existing_names:
                 cache_item = FoodCache(
-                    food_name=food_name,
-                    aliases=[food_name],
-                    calories_per_100g=nut["calories"],
-                    protein_per_100g=nut["protein"],
-                    carbs_per_100g=nut["carbs"],
-                    fat_per_100g=nut["fat"],
-                    fiber_per_100g=nut.get("fiber", 0.0),
-                    source="internal_db"
+                    food_name=food["name"],
+                    aliases=food.get("aliases", [food["name"]]),
+                    calories_per_100g=food["calories_per_100g"],
+                    protein_per_100g=food["protein_per_100g"],
+                    carbs_per_100g=food["carbs_per_100g"],
+                    fat_per_100g=food["fat_per_100g"],
+                    fiber_per_100g=food.get("fiber_per_100g", 0.0),
+                    source=food.get("source", "internal_db")
                 )
                 db.add(cache_item)
-            db.commit()
+                existing_names.add(food["name"])
+        db.commit()
     finally:
         db.close()
 
@@ -59,25 +48,41 @@ init_food_cache()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="Backend Integration & AI Middleware for AI Personalized Nutrition & Recipe Assistant",
-    version="1.0.0"
+    description="Stateless nutrition engine: analyses recipes against the profile held by Macros-Calculator",
+    version="2.0.0"
 )
 
-# CORS Middleware configuration
+# CORS: explicit origins from settings. Authentication is a Bearer header, not a
+# cookie, so credentials stay off.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows browser extension and any frontend origins
-    allow_credentials=True,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# An uploaded backup is read in full before the endpoint runs, so its size is
+# checked here, from the declared length, before the body is touched.
+from app.schemas.data_management import MAX_IMPORT_BYTES
+
+
+@app.middleware("http")
+async def limit_import_size(request: Request, call_next):
+    if request.method == "POST" and request.url.path.endswith("/me/data/import"):
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > MAX_IMPORT_BYTES:
+            return JSONResponse(status_code=413, content={"detail": "Tệp quá lớn (tối đa 8 MB)."})
+    return await call_next(request)
+
+
 # Mount API Routers
 app.include_router(health_router)
-app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(users_router, prefix=settings.API_V1_STR)
 app.include_router(recipes_router, prefix=settings.API_V1_STR)
 app.include_router(ai_router, prefix=settings.API_V1_STR)
+app.include_router(me_router, prefix=settings.API_V1_STR)
+app.include_router(meal_plan_router, prefix=settings.API_V1_STR)
 
 if __name__ == "__main__":
     import uvicorn

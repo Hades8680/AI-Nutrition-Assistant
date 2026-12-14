@@ -1317,3 +1317,36 @@ html.sidepanel .input-row {
 .agent-delta { font-size: 11px; color: var(--text-muted); }
 .agent-summary { padding: 10px 12px; border-radius: var(--radius-md); background: rgba(99, 102, 241, 0.12); border: 1px solid var(--border-accent); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
 .agent-score { color: var(--text-secondary); font-size: 11.5px; }
+
+/* Goal-based swaps */
+.goal-swaps-card { display: flex; flex-direction: column; gap: 8px; }
+.goal-swaps-title { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #818CF8; }
+.goal-swaps-title span { color: var(--text-secondary); font-weight: 600; }
+.goal-swaps-list { display: flex; flex-direction: column; gap: 6px; }
+.goal-swap { background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-subtle); border-left: 3px solid #10B981;
+  border-radius: var(--radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+.goal-swap-flow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12.5px; }
+.goal-swap-flow .from { color: #F87171; text-decoration: line-through; }
+.goal-swap-flow .to { color: #34D399; font-weight: 700; }
+.goal-swap-flow .arrow { color: var(--text-muted); font-size: 11px; }
+.goal-swap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.goal-chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid; }
+.goal-chip.good { color: #34D399; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.35); }
+.goal-chip.bad { color: #FBBF24; background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); }
+.goal-chip.neutral { color: var(--text-secondary); background: rgba(148,163,184,.1); border-color: rgba(148,163,184,.3); }
+.goal-chip.score { color: #93C5FD; background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.35); }
+.goal-swap-why { font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
+.goal-swaps-combined { font-size: 12px; color: var(--text-primary); background: rgba(99,102,241,.12);
+  border: 1px solid var(--border-accent); border-radius: var(--radius-sm); padding: 6px 10px; }
+.goal-portion { border-left-color: #818CF8; }
+.goal-portion .goal-portion-apply { margin-left: auto; padding: 2px 10px; font-size: 11px; }
+.goal-swaps-explain { font-size: 11.5px; line-height: 1.4; color: #FCD34D; background: rgba(245,158,11,.08);
+  border: 1px solid rgba(245,158,11,.3); border-radius: var(--radius-sm); padding: 6px 10px; }
+.goal-swaps-basis { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-top: 2px; }
+.goal-swaps-note { font-size: 10.5px; color: var(--text-muted); }
+.goal-swaps-empty { font-size: 12px; color: var(--text-secondary); }
+
+/* Add to weekly plan */
+.plan-add-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+.plan-date-input { background: rgba(15,23,42,.8); color: var(--text-primary); border: 1px solid var(--border-subtle);
+  border-radius: 6px; padding: 3px 6px; font-size: 12px; color-scheme: dark; }

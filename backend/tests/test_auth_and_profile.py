@@ -2,6 +2,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
+from conftest import signup_token
 
 client = TestClient(app)
 
@@ -31,25 +32,20 @@ def test_metadata_endpoints():
     assert "slow_weight_loss" in g_keys
     assert "muscle_gain" in g_keys
 
-def test_register_and_login_flow():
+def test_profile_flow():
     email = f"user_{uuid.uuid4().hex[:8]}@example.com"
     password = "secretpassword123"
     
-    # Register
-    reg_res = client.post("/api/auth/register", json={"email": email, "password": password})
-    assert reg_res.status_code == 200
-    
-    # Login
-    login_res = client.post("/api/auth/login", json={"email": email, "password": password})
-    assert login_res.status_code == 200
-    token = login_res.json()["access_token"]
+    # Accounts live in Macros-Calculator; the fake creates one.
+    token = signup_token(email, password)
     headers = {"Authorization": f"Bearer {token}"}
     
     # Get Profile
     profile_res = client.get("/api/users/me/profile", headers=headers)
     assert profile_res.status_code == 200
     profile_data = profile_res.json()
-    assert profile_data["age"] == 22
+    # A fresh Macros account has no profile yet, so the defaults apply.
+    assert profile_data["age"] == 25
     
     # Update Profile with extended fields
     update_res = client.put(
@@ -76,7 +72,8 @@ def test_register_and_login_flow():
     updated_data = update_res.json()
     assert updated_data["age"] == 23
     assert updated_data["activity_level"] == "extra_active"
-    assert updated_data["target_weight"] == 80.0
+    # target_weight, meal_frequency and preferred_foods have no home in
+    # Macros-Calculator, so they are no longer stored (only echoed as defaults).
     assert updated_data["weekly_weight_change_goal"] == 0.3
     
     # Get Nutrition Profile
